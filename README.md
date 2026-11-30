@@ -118,10 +118,11 @@ with the page when your title, employer or location changes:
 - `llms.txt`, written in the first person like the site, with no year counts so it doesn't go stale.
 - `sitemap.xml`: a new public page goes in it (the checks fail otherwise).
 
-The Greater Toronto Area cities you're open to are named once in the visible copy, in the contact panel; repeating them
-elsewhere would read as keyword stuffing, which search engines penalize. What helps most happens off the site: verify
-it in Google Search Console and Bing Webmaster Tools and submit the sitemap there, and keep LinkedIn's location, headline
-and Open to Work settings in line with the site, since search engines and AI assistants weigh LinkedIn heavily.
+Your job search is private, so nothing public says you're looking: no "open to roles" lines in the copy, the
+structured data or `llms.txt` (the checks fail on the phrases in `JOB_SEARCH_PHRASES`). The site is found by what it
+states as fact: your title, Richmond Hill and the Greater Toronto Area, and the remote teams you lead. What helps most
+happens off the site: Google Search Console and Bing Webmaster Tools with the sitemap submitted, and a LinkedIn
+location and headline that match the site, since search engines and AI assistants weigh LinkedIn heavily.
 
 The `google-site-verification` meta tag in `index.html` proves to Google Search Console that the site is yours. Leave
 it in: without it Search Console stops showing the site's data (the checks fail if it's missing).
@@ -168,7 +169,7 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
 
 1. **Checks** (`scripts/check-site.mjs`): every local link, image and anchor resolves; one `<h1>` per page; no
    duplicate ids; images have alt text; new-tab links are safe; `?v=` asset versions match across pages; and the
-   site's own rules: no phone number or postal code, and no casual or placeholder wording. Visit statistics: every
+   site's own rules: no phone number or postal code, no casual or placeholder wording, and nothing that says you're looking for work. Visit statistics: every
    public page loads GoatCounter once and shows the footer notice, click events are named consistently, and
    `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). Search engines and AI assistants:
    each indexable page has its canonical address, structured data parses as JSON, `robots.txt` blocks nothing and

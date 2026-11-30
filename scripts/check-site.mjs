@@ -47,6 +47,11 @@ const SCRIPT_FRAGMENTS = ['toggle-goatcounter'];
 const BANNED_PHRASES = ['boring', 'heroics', 'day job', 'on the side', 'tour of the architecture',
   'management in miniature', 'no description yet', 'lorem ipsum', 'todo', 'tbd'];
 
+// The owner's job search is private: nothing public (page source, structured data or llms.txt) says they're looking.
+const JOB_SEARCH_PHRASES = ['open to work', 'open to remote', 'open to roles', 'open to new', 'open to opportunities',
+  'open to hybrid', 'looking for a new', 'job search', 'available for hire', 'actively looking'];
+const jobSearchHit = (s) => JOB_SEARCH_PHRASES.find((phrase) => new RegExp(`\\b${phrase.replace(/ /g, '\\s+')}\\b`, 'i').test(s));
+
 // Privacy rules: the phone number and street address stay off the public site.
 const PRIVACY_PATTERNS = [
   { name: 'phone number', re: /\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/ },
@@ -263,6 +268,8 @@ function checkPages() {
       const hit = s.match(re);
       if (hit) error(page, `possible ${name} on a public page: "${hit[0]}"`);
     }
+    const jobSearch = jobSearchHit(s);
+    if (jobSearch) error(page, `says publicly that the owner is looking for work ("${jobSearch}"); the job search is private`);
   }
 
   if (versions.size > 1) error('index.html', `asset versions differ between pages (${[...versions].join(', ')}); bump them together`);
@@ -333,6 +340,8 @@ function checkDiscovery() {
     const text = read(LLMS_TXT);
     if (!/^# \S/.test(text)) error(LLMS_TXT, 'must start with a "# Name" heading');
     if (!/^> \S/m.test(text)) error(LLMS_TXT, 'needs a one-paragraph "> " summary under the heading');
+    const jobSearch = jobSearchHit(text);
+    if (jobSearch) error(LLMS_TXT, `says publicly that the owner is looking for work ("${jobSearch}"); the job search is private`);
     for (const [, url] of text.matchAll(/\]\((https?:[^)\s]+)\)/g)) {
       const target = resolveLocal('index.html', url);
       if (target && !exists(target.file)) error(LLMS_TXT, `broken link: ${url} (no file ${target.file})`);
