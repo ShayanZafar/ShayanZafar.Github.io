@@ -1776,6 +1776,70 @@ svg {
   white-space: nowrap;
 }
 
+.systems {
+  margin: 2.25rem 0 0 2.125rem; /* line up with the role text, past the timeline rail */
+}
+
+.systems__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.systems__intro {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.systems__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .systems__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.system {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.system__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+}
+
+.system__name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.system__org {
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+}
+
+.system__what {
+  flex: 1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
 /* 7. Skills & education --------------------------------------------------- */
 
 .skills {
