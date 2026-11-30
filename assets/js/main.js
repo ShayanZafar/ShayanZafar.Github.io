@@ -137,6 +137,17 @@
     badge.hidden = false;
   };
 
+  // An outside link opens in a new tab and says so to screen readers (check-site.mjs checks the pages' own links).
+  const opensNewTab = (link) => {
+    link.target = '_blank';
+    link.rel = 'noopener';
+    const note = document.createElement('span');
+    note.className = 'new-tab';
+    note.textContent = ' (opens in new tab)';
+    link.append(note);
+    return link;
+  };
+
   const commitItem = (commit) => {
     const date = new Date(commit.commit.author.date);
     const link = document.createElement('a');
@@ -150,6 +161,7 @@
     message.textContent = commit.commit.message.split('\n')[0];
 
     link.append(time, message);
+    opensNewTab(link);
     const item = document.createElement('li');
     item.append(link);
     return item;
@@ -202,9 +214,8 @@
     const name = document.createElement('a');
     name.className = 'repo__name';
     name.href = repo.html_url.startsWith('https://github.com/') ? repo.html_url : 'https://github.com/';
-    name.target = '_blank';
-    name.rel = 'noopener';
     name.textContent = repo.name;
+    opensNewTab(name);
 
     // Repos without a description show just their name and details.
     const description = document.createElement('p');
@@ -238,9 +249,8 @@
       const live = document.createElement('a');
       live.className = 'repo__link';
       live.href = homepage;
-      live.target = '_blank';
-      live.rel = 'noopener';
       live.textContent = 'Live site';
+      opensNewTab(live);
       card.append(live);
     }
     return card;
@@ -284,7 +294,7 @@
   ];
   const MAX_RESULTS = 8;
   const SNIPPET_LENGTH = 120;
-  const SEARCH_SKIP = 'script, style, svg, nav, template, .print-only, [hidden], [aria-hidden="true"], [data-search-skip], .section__num';
+  const SEARCH_SKIP = 'script, style, svg, nav, template, .print-only, [hidden], [aria-hidden="true"], [data-search-skip], .section__num, .new-tab';
   const BLOCK_TAGS = new Set(['ADDRESS', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'BR', 'DD', 'DIV', 'DL', 'DT', 'FIGCAPTION',
     'FIGURE', 'FOOTER', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HEADER', 'LI', 'MAIN', 'OL', 'P', 'SECTION', 'TD', 'TH', 'UL']);
   const isHeading = (el) => /^H[1-3]$/.test(el.tagName);
@@ -312,6 +322,84 @@
   };
 
   const herePath = location.pathname.replace(/index\.html$/, '');
+
+  // After a jump from search, the words that matched are marked in the section for a few seconds, so the visitor sees
+  // why it matched. Where the browser has the CSS Custom Highlight API the text is left alone and only painted
+  // (::highlight(search-match)); elsewhere each match is wrapped in a <mark> for that time, then unwrapped. Nothing
+  // is hidden or moved. Matches follow the search's own rule: a word that starts with what was typed.
+  const MARK_KEY = 'site-search:mark';
+  const MARK_MS = 4000;
+  let unmark = null;
+
+  /** Where each token starts a word in `text`, as [start, end] pairs in order, overlaps merged. */
+  const matchRanges = (text, tokens) => {
+    const folded = fold(text);
+    const ranges = tokens.flatMap((token) => wordStarts(folded, token).map((at) => [at, at + token.length]))
+      .sort((a, b) => a[0] - b[0]);
+    return ranges.reduce((merged, [start, end]) => {
+      const last = merged[merged.length - 1];
+      if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+      else merged.push([start, end]);
+      return merged;
+    }, []);
+  };
+
+  const textNodesIn = (root) => {
+    const found = [];
+    const walk = (node) => {
+      if (node.nodeType === 3) found.push(node);
+      else if (node.nodeType === 1 && !node.matches(SEARCH_SKIP)) Array.from(node.childNodes).forEach(walk);
+    };
+    walk(root);
+    return found;
+  };
+
+  const markMatches = (root, tokens) => {
+    unmark?.();
+    if (!tokens.length) return;
+    const hits = textNodesIn(root).map((node) => [node, matchRanges(node.data, tokens)]).filter(([, r]) => r.length);
+    if (!hits.length) return;
+
+    if (window.CSS?.highlights && typeof window.Highlight === 'function' && document.createRange) {
+      const highlight = new window.Highlight(...hits.flatMap(([node, ranges]) => ranges.map(([start, end]) => {
+        const range = document.createRange();
+        range.setStart(node, start);
+        range.setEnd(node, end);
+        return range;
+      })));
+      CSS.highlights.set('search-match', highlight);
+      const timer = setTimeout(() => unmark?.(), MARK_MS);
+      unmark = () => { clearTimeout(timer); CSS.highlights.delete('search-match'); unmark = null; };
+      return;
+    }
+
+    const marks = [];
+    for (const [node, ranges] of hits) {
+      const pieces = [];
+      let at = 0;
+      for (const [start, end] of ranges) {
+        if (start > at) pieces.push(document.createTextNode(node.data.slice(at, start)));
+        const mark = document.createElement('mark');
+        mark.className = 'search-mark';
+        mark.append(document.createTextNode(node.data.slice(start, end)));
+        pieces.push(mark);
+        marks.push(mark);
+        at = end;
+      }
+      if (at < node.data.length) pieces.push(document.createTextNode(node.data.slice(at)));
+      node.replaceWith(...pieces);
+    }
+    const timer = setTimeout(() => unmark?.(), MARK_MS);
+    unmark = () => {
+      clearTimeout(timer);
+      for (const mark of marks) {
+        const parent = mark.parentNode;
+        mark.replaceWith(document.createTextNode(mark.textContent));
+        parent?.normalize?.();
+      }
+      unmark = null;
+    };
+  };
 
   // The entries of one page, in document order.
   const indexPage = (doc, page) => {
@@ -557,11 +645,15 @@
     };
 
     // Goes to a suggestion. On this page: scroll to it, open a career role's highlights when the match is in them,
-    // and move focus to its heading so the keyboard carries on from there.
+    // move focus to its heading so the keyboard carries on from there, and mark the words that matched for a moment.
+    // On another page, the words go with it in sessionStorage (never in the address) and are marked when it opens.
     const go = (index) => {
       const entry = results[index];
       if (!entry) return;
       if (entry.page.path !== herePath) {
+        try {
+          sessionStorage.setItem(MARK_KEY, JSON.stringify({ path: entry.page.path, id: entry.id, tokens }));
+        } catch { /* storage blocked: the page opens without the marks */ }
         location.assign(entry.href);
         return;
       }
@@ -576,6 +668,7 @@
       const heading = entry.heading || target;
       if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
       heading.focus({ preventScroll: true });
+      markMatches(target, tokens);
     };
 
     searchToggle.addEventListener('click', () => {
@@ -634,6 +727,14 @@
       event.preventDefault();
       openPanel();
     });
+
+    // Arrived from a search on another page: mark the words in the section it went to.
+    try {
+      const arrived = JSON.parse(sessionStorage.getItem(MARK_KEY) || 'null');
+      sessionStorage.removeItem(MARK_KEY);
+      const target = arrived && arrived.path === herePath && document.getElementById(arrived.id);
+      if (target && location.hash === `#${arrived.id}` && Array.isArray(arrived.tokens)) markMatches(target, arrived.tokens);
+    } catch { /* storage blocked or the note unreadable: nothing to mark */ }
 
     // Close when focus or a click goes elsewhere on the page.
     const outside = (target) => !searchPanel.contains(target) && !searchToggle.contains(target);

@@ -29,10 +29,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
-  <link rel="stylesheet" href="/assets/css/styles.css?v=2026-11-30g">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=2026-11-30j">
 
   <script>document.documentElement.classList.add('js')</script>
-  <script src="/assets/js/main.js?v=2026-11-30g" defer></script>
+  <script src="/assets/js/main.js?v=2026-11-30j" defer></script>
 
   <!-- Anonymous, cookie-free visit statistics (GoatCounter). Visits from localhost and 127.0.0.1 are never counted. -->
   <script data-goatcounter="https://shayanzafar.goatcounter.com/count" src="https://gc.zgo.at/count.js" defer></script>
@@ -41,6 +41,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4"/><path d="M10 17h4"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
@@ -60,12 +61,17 @@
           <li><a href="/#how-i-lead">How I lead</a></li>
           <li><a href="/#career">Career</a></li>
           <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#systems">Systems</a></li>
         </ul>
       </nav>
       <button class="site-search__toggle btn btn--ghost btn--sm" type="button" aria-expanded="false" aria-controls="site-search" aria-keyshortcuts="/" title="Search this site (press /)" data-search-toggle>
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
         <span class="site-search__toggle-label">Search</span>
       </button>
+      <a class="site-header__resume btn btn--ghost btn--sm" href="/resume/">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>
+        <span class="site-header__resume-label">Résumé</span>
+      </a>
       <a class="btn btn--primary btn--sm" href="/#contact">Get in touch</a>
     </div>
     <!-- Site search: a combobox that suggests matching sections from every page as you type (main.js). -->
@@ -134,7 +140,7 @@
           </ol>
           <figcaption class="flow-figure__caption">
             How data reaches the map.
-            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZfNbtswDICfhscBsuQl7XF2m6KHYsVy2pG2GVurLBmynJ89%2FSBbTly0XQ0Ma1AkJ5MUGYrkJ1sg0nq%2FkYpA3IJIC4mlxRo4kwWIG%2BC8sWYva%2BkOwDlwprGmwfA4NfTO9f7OYlM9mIIUcFbaMUY0%2BHrFWv4O%2FhEbtA2WQcOOkawxboyZklKTfAav1RvWaIxpSbs5Dm3IYouqC2kAXygHIsmAL0r%2F8NhlSubAWWs6m1M7LgC%2BOq45OtlRk%2FalYagL4EzJzKL1smlIA2cFOgSeAmdO5k%2FkpC4HcUu6I%2BAsR0W6QNsO%2BbXuoEJ%2B1nS6IJ9%2FBCLZVdLRusHcW3cWGxBJ5WoVzGjzUPKIg0g2UqnUKGP7UGLT%2F0AkrbPmiSaWa0SGV97DaDfRR1%2BjZZQF%2FRhZ9AXoy0jW0f7NXkTTWSFTk%2BtrEhxCq9hhEOMg7mThquC%2FDLqKZFmFoFfxoMN2kMtj4FPfga9C698Yg%2Bj9MbjXJbUOOPtlsnkjEC19WgU2jnwffXtpS%2F2WW7n32zDdRTU4Pl%2BHKXpRZypKWgfRWFeZ0mhUtydtcuoEe1510sU3a80OxE2mTP40qFZSjQte1HuRLaMlHuvo%2F%2FvvVRyPm%2BfnlENbkpsO7ctqW1Lo5PZ5%2FH%2Big884JE3rSusPRwY8Ac684u5%2BPY%2BU75oGOLQHrB7eIGlflh653uJj54rQkj9StZ8PdbgceuLFGenhn5ue6BV6%2BEfRI96n5wEb4Ozb4%2F08XH4QFl%2BM9tOf9hPgKp%2Bk37XGpq2MZ0Zu%2FI4rCl8bGbb%2BUXqKCrPTlwPO4uqM4IjPDQ5%2FBRzxUeDEc8GR%2BjjqmTW7luw8jn6azvqvc5Ojk0b3fcKDJ8ScIha0lTldDi7X7Iy4xJ8bF%2FEKLvH%2FwQX46nRN7m2T2%2FeoHO%2Fzp0Xhrv8H" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZfNbtswDICfhscBsuQl7XF2m6KHYsVy2pG2GVurLBmynJ89%2FSBbTly0XQ0Ma1AkJ5MUGYrkJ1sg0nq%2FkYpA3IJIC4mlxRo4kwWIG%2BC8sWYva%2BkOwDlwprGmwfA4NfTO9f7OYlM9mIIUcFbaMUY0%2BHrFWv4O%2FhEbtA2WQcOOkawxboyZklKTfAav1RvWaIxpSbs5Dm3IYouqC2kAXygHIsmAL0r%2F8NhlSubAWWs6m1M7LgC%2BOq45OtlRk%2FalYagL4EzJzKL1smlIA2cFOgSeAmdO5k%2FkpC4HcUu6I%2BAsR0W6QNsO%2BbXuoEJ%2B1nS6IJ9%2FBCLZVdLRusHcW3cWGxBJ5WoVzGjzUPKIg0g2UqnUKGP7UGLT%2F0AkrbPmiSaWa0SGV97DaDfRR1%2BjZZQF%2FRhZ9AXoy0jW0f7NXkTTWSFTk%2BtrEhxCq9hhEOMg7mThquC%2FDLqKZFmFoFfxoMN2kMtj4FPfga9C698Yg%2Bj9MbjXJbUOOPtlsnkjEC19WgU2jnwffXtpS%2F2WW7n32zDdRTU4Pl%2BHKXpRZypKWgfRWFeZ0mhUtydtcuoEe1510sU3a80OxE2mTP40qFZSjQte1HuRLaMlHuvo%2F%2FvvVRyPm%2BfnlENbkpsO7ctqW1Lo5PZ5%2FH%2Big884JE3rSusPRwY8Ac684u5%2BPY%2BU75oGOLQHrB7eIGlflh653uJj54rQkj9StZ8PdbgceuLFGenhn5ue6BV6%2BEfRI96n5wEb4Ozb4%2F08XH4QFl%2BM9tOf9hPgKp%2Bk37XGpq2MZ0Zu%2FI4rCl8bGbb%2BUXqKCrPTlwPO4uqM4IjPDQ5%2FBRzxUeDEc8GR%2BjjqmTW7luw8jn6azvqvc5Ojk0b3fcKDJ8ScIha0lTldDi7X7Iy4xJ8bF%2FEKLvH%2FwQX46nRN7m2T2%2FeoHO%2Fzp0Xhrv8H" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a>
           </figcaption>
         </figure>
 
@@ -194,7 +200,7 @@
           </ol>
           <figcaption class="flow-figure__caption">
             How a recipe reaches the kitchen.
-            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5VfbbtswDP0aPg6QpSzpHpu02YBtL8sXMDJjC5Elg5bjZF8%2FyJadFG3XAMVWFM1TeChSNI%2BOLqBW1XFnLIG6B7XKDRaMFUhhclB3IKX2fk98AilBCocVDfDqDPeB1fErY13%2B9DlZkKLgMT4bIiOwMb9TdCYGtMYiIWLKxN6HMeeKrL2oZYhaP%2BPNxpxMLlwT0KQqDmjbVAbIuQ2glluQ8yL%2B%2BWE0uYZykIJJm5pAisa3rKkZx4JcT8OneB6R71QHkMI7ewIpOhNKkEIz5SaAXIEUNs6gY150eW%2B7%2FVBXE0421cW%2BdTnFujNQy640gTY16ujtGGtQyzJUNrmRdWp1JkEtd8balbee%2B1Rq1%2F9ALZvAfk8Xni%2BIAm9ihHfhAs8%2BZ4tsm%2FAxs%2Bq%2Ftm8fcaDjsxxkl2uEfEUhLhuRAhJF4jSYs2R2Jg9lil8krCRTlCnpzWzAsBnsYkp85hvkOlH%2BDP3Zy%2FQvW2Pz64j%2B5tuGJtZ6ajGaFQ6zupyOE8mq57dEzpsPxPXs7cim7FGfKS9ok0zPofSFd2jvz%2BjyzIR42HVy%2BS2z70Ddba3X%2BwFaGzsOeNTv%2BXaRLXDqY5z7710ct5mHW1VALihcrt%2FH3WayGMzhYf5XCUVeIRT2XUMcZ6rr6wTzi1CnPbAhZF3222RszqE%2FWcSeTkMfP45EZvM3lIh83xLJnpCI%2FF8SUS9L5FZr37rQTIdAlS5LGq298jaxaWvcYn%2FOpKsE%2B%2B6TpUOfqCHdsgmnQVS71ulgvIsThhLjLaT08TQToaQkr4%2BjrPnNGypLvW9lySeUpf6NskCuzw%2BA3nfxrhjB8ZVyHpReMH8A" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5VfbbtswDP0aPg6QpSzpHpu02YBtL8sXMDJjC5Elg5bjZF8%2FyJadFG3XAMVWFM1TeChSNI%2BOLqBW1XFnLIG6B7XKDRaMFUhhclB3IKX2fk98AilBCocVDfDqDPeB1fErY13%2B9DlZkKLgMT4bIiOwMb9TdCYGtMYiIWLKxN6HMeeKrL2oZYhaP%2BPNxpxMLlwT0KQqDmjbVAbIuQ2glluQ8yL%2B%2BWE0uYZykIJJm5pAisa3rKkZx4JcT8OneB6R71QHkMI7ewIpOhNKkEIz5SaAXIEUNs6gY150eW%2B7%2FVBXE0421cW%2BdTnFujNQy640gTY16ujtGGtQyzJUNrmRdWp1JkEtd8balbee%2B1Rq1%2F9ALZvAfk8Xni%2BIAm9ihHfhAs8%2BZ4tsm%2FAxs%2Bq%2Ftm8fcaDjsxxkl2uEfEUhLhuRAhJF4jSYs2R2Jg9lil8krCRTlCnpzWzAsBnsYkp85hvkOlH%2BDP3Zy%2FQvW2Pz64j%2B5tuGJtZ6ajGaFQ6zupyOE8mq57dEzpsPxPXs7cim7FGfKS9ok0zPofSFd2jvz%2BjyzIR42HVy%2BS2z70Ddba3X%2BwFaGzsOeNTv%2BXaRLXDqY5z7710ct5mHW1VALihcrt%2FH3WayGMzhYf5XCUVeIRT2XUMcZ6rr6wTzi1CnPbAhZF3222RszqE%2FWcSeTkMfP45EZvM3lIh83xLJnpCI%2FF8SUS9L5FZr37rQTIdAlS5LGq298jaxaWvcYn%2FOpKsE%2B%2B6TpUOfqCHdsgmnQVS71ulgvIsThhLjLaT08TQToaQkr4%2BjrPnNGypLvW9lySeUpf6NskCuzw%2BA3nfxrhjB8ZVyHpReMH8A" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a>
           </figcaption>
         </figure>
 
@@ -255,7 +261,7 @@
           </ol>
           <figcaption class="flow-figure__caption">
             How a page gets from a data file to a reader.
-            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5VfbjtowEP2aeazkCwX62GSX9qGrVqI%2FYJIhsXDsaGIW6NdXTpwQxLKNVLWrFTyg%2BNhnMp7jY8cg0%2Bq41QZBPoJMc60KUhUIpnOQDyBE5qjeNyAECGZVhR2aDmhLq45fSNXlk8vRgGAF9WzeEQOw1r8imbMOrVURETZEIud8HzNFY0aZdKzVjV7exyS0fgqhiVk8K7OPaYCYGw8y2YCYF%2BHhR8hQsFx5BYKFMjX9GBCrYdjAox6Zhzkyf6oxjxNtQKQgGKqsDKFU5kGwTPswIKTR%2BJOJaZDb2xxDmhxkcii1x3WtstB7IFWDTEpfmditKIuV5QJkstXGpM44akPJbfsDmTSe3A5HPZ%2BUYmoZGM76Ec4%2F8gXfRLyPLNtJttVC8ni8WXI%2BXhLoKvR0AsEiISrCTl1zFpsHnfsy8hcRK1EXZQy6nHWYarp2MQQ%2BywtiFRW%2BoTb%2Fs9rJXpsgV1ZitpsodKq98trZKK%2FRdhcfqZeaXPCTL8NK2rj8dEd6z95OcORXdca8wHVsOvKlK5xV5vGMJmcl2GXV0eafidwB5MPGuGzXQStt%2BgFX9Z5vFnyhhjqGd79eRcEat6cML3cnr6hAP17D19UmNMrr58v4f2UWMWFrJPxAaHOk8RY3xTLfbXDC159P3%2BKeGuhI%2FYFwN%2B6Yzd%2FQHeJ9u4O%2F4A7xv9whJxwl5A5NWNNTDBFCxJMhHVzAPB7DJ4JxKm8d5mz4q9Hej0Pmyzd0iHzfDhEvOET%2BG4eAWJ0%2F29u%2B0W2gB%2FubxXlQvHX8Bg%3D%3D" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5VfbjtowEP2aeazkCwX62GSX9qGrVqI%2FYJIhsXDsaGIW6NdXTpwQxLKNVLWrFTyg%2BNhnMp7jY8cg0%2Bq41QZBPoJMc60KUhUIpnOQDyBE5qjeNyAECGZVhR2aDmhLq45fSNXlk8vRgGAF9WzeEQOw1r8imbMOrVURETZEIud8HzNFY0aZdKzVjV7exyS0fgqhiVk8K7OPaYCYGw8y2YCYF%2BHhR8hQsFx5BYKFMjX9GBCrYdjAox6Zhzkyf6oxjxNtQKQgGKqsDKFU5kGwTPswIKTR%2BJOJaZDb2xxDmhxkcii1x3WtstB7IFWDTEpfmditKIuV5QJkstXGpM44akPJbfsDmTSe3A5HPZ%2BUYmoZGM76Ec4%2F8gXfRLyPLNtJttVC8ni8WXI%2BXhLoKvR0AsEiISrCTl1zFpsHnfsy8hcRK1EXZQy6nHWYarp2MQQ%2BywtiFRW%2BoTb%2Fs9rJXpsgV1ZitpsodKq98trZKK%2FRdhcfqZeaXPCTL8NK2rj8dEd6z95OcORXdca8wHVsOvKlK5xV5vGMJmcl2GXV0eafidwB5MPGuGzXQStt%2BgFX9Z5vFnyhhjqGd79eRcEat6cML3cnr6hAP17D19UmNMrr58v4f2UWMWFrJPxAaHOk8RY3xTLfbXDC159P3%2BKeGuhI%2FYFwN%2B6Yzd%2FQHeJ9u4O%2F4A7xv9whJxwl5A5NWNNTDBFCxJMhHVzAPB7DJ4JxKm8d5mz4q9Hej0Pmyzd0iHzfDhEvOET%2BG4eAWJ0%2F29u%2B0W2gB%2FubxXlQvHX8Bg%3D%3D" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a>
           </figcaption>
         </figure>
 
@@ -312,7 +318,7 @@
           </ol>
           <figcaption class="flow-figure__caption">
             How a quarter’s filings become a page.
-            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZdRb5swEMc%2Fzb0bmyXtY0lKNa2Tuqba%2BwEXsGJsZpyS7NNPBpOkartEmtaoSp5y%2F%2FOdzZ1%2FBoOY1ZulVATiFsSskFharIEzWYCYA%2BeuktYR6SVwDpxprGlwPAVH6h19cL25s9hU301BCjgr7ZgjGmK9sJC%2FQ3zEBrXBMihsl8ka48acM1LqYD1DVPqONxpzWtLulIA2rOIZ1TosA%2FhEORBJBnxS%2Bj%2BL2xlwVqBD4Kwl144jgKe7QbsoOyoPmFMBfNbPRtrJpfQ2s%2FRrTa3P4idu3VaFia1Z64L8wiIQSVdJR4sGc%2B%2FtLDYgksrVKrjR5qGWEQeRLKVSM6OM7VOJZf8DkbTOmhUdeK4RGV75CKPdgR59iaZRFvQxs%2BgfrK8PWUebd4scHW4CMjU5uwXOQkDoAdsOZhzMThauCvHToFUkyyokvYoHDdvBLneJ9w0FnoaevtPf6Hh%2FH7EDzjwEJ3b2GzUOOKMN5k5thxVyVphOK4O%2Bg5fT2fh8raXoVZ2pKGkRTGNdZUqjUd3u1WTfCfay6qSLG2tNB2KeKZOvBimVahzwqt6TbBpNcVdHP%2Fffq8hZa9Y2p5cnj0Nbkjvcra%2BrbUmhk88v8%2F8TFvw4FvN1vponwFk9HOinkPFI2VoqD4fUwNnix304AL1lNPnntahbzJ00%2BnI4iSdn5IR%2Fbk6iNzjhH8WJOM7Jk8xXZD0n2DRSl6eRcuNfOahUhvkKOMsr9IzM%2Bj3hqn0N%2FH5A5ZVLYWVydUZWxOdmhb%2FBivgoVuLjrNybHH1MR5mfrWlOgyXF1t08fB34yCu0%2Fut5%2BOpa%2FLy7HDSu2RnRiD83GuINNOL%2FgwbwdH%2BD7X0HF%2BNRHK%2Fa%2B0HhGv4H" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZdRb5swEMc%2Fzb0bmyXtY0lKNa2Tuqba%2BwEXsGJsZpyS7NNPBpOkartEmtaoSp5y%2F%2FOdzZ1%2FBoOY1ZulVATiFsSskFharIEzWYCYA%2BeuktYR6SVwDpxprGlwPAVH6h19cL25s9hU301BCjgr7ZgjGmK9sJC%2FQ3zEBrXBMihsl8ka48acM1LqYD1DVPqONxpzWtLulIA2rOIZ1TosA%2FhEORBJBnxS%2Bj%2BL2xlwVqBD4Kwl144jgKe7QbsoOyoPmFMBfNbPRtrJpfQ2s%2FRrTa3P4idu3VaFia1Z64L8wiIQSVdJR4sGc%2B%2FtLDYgksrVKrjR5qGWEQeRLKVSM6OM7VOJZf8DkbTOmhUdeK4RGV75CKPdgR59iaZRFvQxs%2BgfrK8PWUebd4scHW4CMjU5uwXOQkDoAdsOZhzMThauCvHToFUkyyokvYoHDdvBLneJ9w0FnoaevtPf6Hh%2FH7EDzjwEJ3b2GzUOOKMN5k5thxVyVphOK4O%2Bg5fT2fh8raXoVZ2pKGkRTGNdZUqjUd3u1WTfCfay6qSLG2tNB2KeKZOvBimVahzwqt6TbBpNcVdHP%2Fffq8hZa9Y2p5cnj0Nbkjvcra%2BrbUmhk88v8%2F8TFvw4FvN1vponwFk9HOinkPFI2VoqD4fUwNnix304AL1lNPnntahbzJ00%2BnI4iSdn5IR%2Fbk6iNzjhH8WJOM7Jk8xXZD0n2DRSl6eRcuNfOahUhvkKOMsr9IzM%2Bj3hqn0N%2FH5A5ZVLYWVydUZWxOdmhb%2FBivgoVuLjrNybHH1MR5mfrWlOgyXF1t08fB34yCu0%2Fut5%2BOpa%2FLy7HDSu2RnRiD83GuINNOL%2FgwbwdH%2BD7X0HF%2BNRHK%2Fa%2B0HhGv4H" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a>
           </figcaption>
         </figure>
 
@@ -355,13 +361,12 @@
         <ul>
           <li><a href="/#projects">Projects</a> how I run the work with AI agents</li>
           <li><a href="/how-i-work/">How I work</a> my engineering and management style</li>
-          <li><a href="/resume/">Résumé in the browser</a> the roles behind it</li>
         </ul>
         <div class="article__actions">
           <a class="btn btn--primary" href="https://cal.com/shayan-zafar-ahmad/intro-call" target="_blank" rel="noopener" data-goatcounter-click="request-intro-call" data-goatcounter-title="Request an intro call (Cal.com)">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>
             Request an intro call
-          </a>
+          <span class="new-tab"> (opens in new tab)</span></a>
           <a class="btn btn--secondary" href="mailto:shayan.zafar.ahmad@gmail.com" data-goatcounter-click="email" data-goatcounter-title="Email link">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
             Email me
@@ -373,8 +378,8 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <p>© <span data-current-year>2026</span> Shayan Zafar Ahmad · Richmond Hill, Ontario</p>
-      <p>Hand-built with HTML &amp; CSS · <a href="https://github.com/ShayanZafar/ShayanZafar.Github.io" target="_blank" rel="noopener">View source</a></p>
-      <p class="site-footer__note">Anonymous, cookie-free visit statistics by <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a></p>
+      <p>Hand-built with HTML &amp; CSS · <a href="https://github.com/ShayanZafar/ShayanZafar.Github.io" target="_blank" rel="noopener">View source<span class="new-tab"> (opens in new tab)</span></a></p>
+      <p class="site-footer__note">Anonymous, cookie-free visit statistics by <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter<span class="new-tab"> (opens in new tab)</span></a></p>
     </div>
   </footer>
 </body>

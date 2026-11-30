@@ -214,6 +214,13 @@ function checkPages() {
     for (const a of tags(s, 'a')) {
       if (/target="_blank"/.test(a) && !/rel="[^"]*noopener/.test(a)) error(page, `link opens a new tab without rel="noopener": ${a.slice(0, 90)}`);
     }
+    // Every link to another site opens in a new tab and says so to screen readers; links within the site don't.
+    for (const [link, open, host] of s.matchAll(/(<a\s[^>]*href="https?:\/\/([^/"]+)[^"]*"[^>]*>)[\s\S]*?<\/a>/g)) {
+      if (host === new URL(SITE_ORIGIN).host) continue;
+      if (!/target="_blank"/.test(open) || !link.includes('<span class="new-tab"> (opens in new tab)</span>')) {
+        error(page, `a link to another site must open in a new tab (target="_blank" rel="noopener") and end with <span class="new-tab"> (opens in new tab)</span>: ${open.slice(0, 90)}`);
+      }
+    }
 
     // Every local link, image, stylesheet, script and in-page anchor must resolve.
     const refs = [...attrs(s, 'href'), ...attrs(s, 'src'), ...attrs(s, 'srcset').flatMap((v) => v.split(',').map((p) => p.trim().split(/\s+/)[0]))];

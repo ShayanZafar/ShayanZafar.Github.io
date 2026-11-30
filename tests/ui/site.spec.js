@@ -25,6 +25,9 @@ test('the home page shows about and Now, how I lead, career and projects', async
     await expect(page.locator(`#${id}`)).toBeInViewport();
     await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'true');
   }
+  // Systems jumps to the systems block inside Career.
+  await nav.getByRole('link', { name: 'Systems', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Systems I’ve worked on' })).toBeInViewport();
   await expect(page.locator('#about').getByRole('heading', { name: 'Now' })).toBeVisible();
 
   // Each role's highlights open under its summary and close again.
@@ -63,22 +66,23 @@ test("the project cards show the snapshot, then GitHub's API when the snapshot i
   const badge = page.locator('.project [data-gh-source]');
   const repos = page.locator('[data-gh-repos] .repo__name');
   site.github = { [COMMITS_API]: [commit('l1', ago(HOUR), 'Live from GitHub')], [REPOS_API]: [repo('LiveRepo', ago(HOUR))] };
+  const tab = ' (opens in new tab)'; // each link to GitHub ends with this note for screen readers
 
   // A fresh snapshot: shown, with no call to GitHub.
   site.snapshot = freshSnapshot();
   await page.goto('/');
-  await expect(commits).toHaveText(['Oct 17From the snapshot', 'Oct 16Also from the snapshot']);
+  await expect(commits).toHaveText([`Oct 17From the snapshot${tab}`, `Oct 16Also from the snapshot${tab}`]);
   await expect(badge).toHaveText('Synced 2 hours ago');
-  await expect(repos).toHaveText(['Newer']);
+  await expect(repos).toHaveText([`Newer${tab}`]);
   await expect(page.locator('.more-repos').getByRole('link', { name: 'Live site' })).toHaveAttribute('href', 'https://newer.example.com/');
   expect(site.external.filter((url) => url.startsWith('https://api.github.com/'))).toEqual([]);
 
   // Over 12 hours old: replaced by what GitHub's API answers, marked Live.
   site.snapshot = freshSnapshot(13 * HOUR);
   await page.reload();
-  await expect(commits).toHaveText(['Oct 18Live from GitHub']);
+  await expect(commits).toHaveText([`Oct 18Live from GitHub${tab}`]);
   await expect(badge).toHaveText('Live');
-  await expect(repos).toHaveText(['LiveRepo']);
+  await expect(repos).toHaveText([`LiveRepo${tab}`]);
   expect(site.external).toEqual(expect.arrayContaining([COMMITS_API, REPOS_API]));
 
   // No snapshot and GitHub refusing: the commits written into the page stay, and "More on GitHub" stays hidden.
@@ -91,10 +95,14 @@ test("the project cards show the snapshot, then GitHub's API when the snapshot i
   await expect(page.getByRole('link', { name: 'All repositories on GitHub' })).toBeVisible();
 });
 
-test('the résumé link downloads the PDF, and the print layout renders to at most 2 pages', async ({ page }) => {
+test('the résumé button opens the viewer, which downloads the PDF, and the print layout renders to at most 2 pages', async ({ page }) => {
   await page.goto('/');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.hero__resume').click()]);
+  await page.locator('.site-header').getByRole('link', { name: 'Résumé' }).click();
+  await expect(page).toHaveURL(/\/resume\/$/);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download PDF' }).click()]);
   expect(download.suggestedFilename()).toBe('Shayan_Zafar_Ahmad_Resume.pdf');
+
+  await page.goto('/');
 
   await page.emulateMedia({ media: 'print' });
   const printed = await page.locator('body').innerText();
@@ -111,7 +119,7 @@ test('the résumé link downloads the PDF, and the print layout renders to at mo
 
 test('the résumé viewer shows both pages, fits a phone in light and dark, and downloads the PDF', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.hero__resume-view').click();
+  await page.locator('.site-header').getByRole('link', { name: 'Résumé' }).click();
   await expect(page).toHaveURL(/\/resume\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Résumé');
 
@@ -130,9 +138,12 @@ test('the résumé viewer shows both pages, fits a phone in light and dark, and 
   const sheet = () => pages.first().evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.emulateMedia({ colorScheme: 'dark' });
   expect(await sheet()).toBe('rgb(255, 255, 255)');
-  // With no search button in its header, the name beside the logo still fits on a 390px phone.
+  // On a 390px phone the header stays on one line: the Résumé button shows its icon and the name beside the logo
+  // steps aside, as it does on pages with search.
   await page.setViewportSize({ width: 390, height: 800 });
-  await expect(page.locator('.brand__name')).toBeVisible();
+  await expect(page.locator('.brand__name')).toBeHidden();
+  const top = async (selector) => (await page.locator(`.site-header ${selector}`).boundingBox()).y;
+  expect(Math.abs((await top('.site-header__resume')) - (await top('a[href="/#contact"]')))).toBeLessThan(4);
   await page.setViewportSize({ width: 375, height: 800 });
   const box = await pages.first().boundingBox();
   expect(box.width).toBeGreaterThan(300);
@@ -191,12 +202,17 @@ test('System design shows each project with a diagram that fits a phone in light
   expect(tab.url()).toMatch(/^https:\/\/app\.diagrams\.net\/#R[A-Za-z0-9%]+/);
 });
 
-test('the intro-call, email and LinkedIn links go where they say, with GoatCounter loaded to count them', async ({ page, site }) => {
+test('the intro-call, email and LinkedIn links go where they say, outside ones in a new tab that screen readers announce, with GoatCounter loaded to count them', async ({ page, site }) => {
   await page.goto('/');
   const contact = page.locator('#contact');
   await contact.scrollIntoViewIfNeeded();
 
-  const [call] = await Promise.all([page.waitForEvent('popup'), contact.getByRole('link', { name: /Request an intro call/ }).click()]);
+  // Outside links open in a new tab; screen readers hear that in the link's name, and the note isn't shown.
+  const callLink = contact.getByRole('link', { name: /Request an intro call/ });
+  await expect(callLink).toHaveAccessibleName(/\(opens in new tab\)$/);
+  await expect(callLink.locator('.new-tab')).toHaveCSS('position', 'absolute');
+  expect(await callLink.locator('.new-tab').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+  const [call] = await Promise.all([page.waitForEvent('popup'), callLink.click()]);
   await expect(call).toHaveURL('https://cal.com/shayan-zafar-ahmad/intro-call');
   await call.close();
   const [linkedin] = await Promise.all([page.waitForEvent('popup'), contact.getByRole('link', { name: /LinkedIn/ }).click()]);
@@ -254,7 +270,7 @@ test('/admin/ links to the dashboard and shows whether this browser is counted',
   expect(site.counts).toEqual([]);
 });
 
-test('site search suggests sections from every page as you type, and goes to the one picked by keyboard or mouse', async ({ page }) => {
+test('site search suggests sections from every page as you type, goes to the one picked by keyboard or mouse, and briefly highlights the words that matched', async ({ page }) => {
   await page.goto('/');
   const button = page.getByRole('button', { name: 'Search' });
   const box = page.getByRole('combobox', { name: 'Search this site' });
@@ -281,6 +297,14 @@ test('site search suggests sections from every page as you type, and goes to the
   await expect(page.locator('#role-draftkings h3')).toBeFocused();
   await expect(box).toBeHidden();
 
+  // The words that matched are highlighted in that section for a few seconds, without changing its text.
+  const marked = () => page.evaluate(() => {
+    const ranges = [...(CSS.highlights.get('search-match') ?? [])];
+    return ranges.map((range) => range.toString().toLowerCase());
+  });
+  await expect.poll(marked).toContain('kafka');
+  await expect.poll(marked, { timeout: 8000 }).toEqual([]);
+
   // Escape closes the list, then search, with focus back on the button.
   await button.click();
   await box.fill('hiring');
@@ -297,6 +321,7 @@ test('site search suggests sections from every page as you type, and goes to the
   await list.getByRole('option', { name: /Interviews should look like the job/ }).click();
   await expect(page).toHaveURL(/\/how-i-work\/#interviews-like-the-job$/);
   await expect(page.locator('#interviews-like-the-job')).toBeInViewport();
+  await expect.poll(marked).toContain('interviews'); // carried over to the other page
 
   // It fits a phone in light and dark, with no sideways scrolling.
   await page.setViewportSize({ width: 375, height: 800 });
@@ -304,7 +329,7 @@ test('site search suggests sections from every page as you type, and goes to the
     await page.emulateMedia({ colorScheme });
     if (await box.isHidden()) await button.click();
     await box.fill('lead');
-    await expect(page.locator('.brand__name')).toBeHidden(); // the search button takes its place below 27rem
+    await expect(page.locator('.brand__name')).toBeHidden(); // hidden below 31rem, where the header needs the room
     await expect(list).toBeVisible();
     await expect(list.getByRole('option').first()).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);

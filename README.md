@@ -81,8 +81,7 @@ up within a day of your first push to it (the site redeploys daily), or sooner w
 - Forks and archived repos are never shown. Neither is anything in `data-gh-exclude` (this site,
   ThirteenF, and CImg, which is a copy of an open-source library).
 - The product repos (ThirteenF, and Corpus, Cookery and Proximity in their own organizations) are private, so
-  their cards are descriptions written by hand in `index.html`, with no links to the code or the apps: refresh the figures on the AI-native SDLC card (products, merged
-  pull requests, agents) when they change. Only a public repo can feed `data-gh-commits`; a private one makes the
+  their cards are descriptions written by hand in `index.html`, with no links to the code or the apps: refresh the figures on the AI-native SDLC card (products, agents) when they change. Only a public repo can feed `data-gh-commits`; a private one makes the
   deploy's snapshot step fail.
 - A repo appears if it was pushed to in the last 12 months (`data-gh-days`), up to six (`data-gh-max`).
 - Add the GitHub topic `portfolio` to show an older repo, or `hide-from-site` to keep one off. Topics are under
@@ -93,23 +92,27 @@ The section stays hidden while no repo qualifies. The project card's "In active 
 "Personal project" automatically after 90 days without commits to this site.
 
 **Site search:** the **Search** button in the header (or the `/` key) opens a field that suggests matching sections
-from both pages as you type. Up and down arrows move through the suggestions, Enter or a click goes to one, and
+from every page as you type. Up and down arrows move through the suggestions, Enter or a click goes to one, and
 Escape closes the list and then the search. Opened again, it shows the last search with the text selected, so typing
 starts a new one. It follows the WAI-ARIA combobox pattern. There's no server: the first
-time search opens, `main.js` builds an index in the browser from the page itself and fetches the other page once.
+time search opens, `main.js` builds an index in the browser from the page itself and fetches the other pages once.
+After a jump, the words that matched are highlighted in that section for 4 seconds, then fade (no fade with reduced
+motion); on another page the highlight follows through `sessionStorage`. It uses the CSS Custom Highlight API, or
+`<mark class="search-mark">` where that's missing, and never changes the text or hides anything.
 
 - An entry is any element in `<main>` with an `id` and an `h1`–`h3` of its own (a section, a role, a principle, a
   project, a trait on How I work), so a suggestion links straight to it. Text in a part without its own heading
   counts towards the section around it. Give a new section an `id` and a heading and it's searchable, with nothing
   else to update.
 - Left out: `nav`, `.print-only`, `hidden` and `aria-hidden` elements, section numbers, and anything marked
-  `data-search-skip` (the commit and repo lists filled in from GitHub).
+  `data-search-skip` (the commit and repo lists filled in from GitHub), and the "(opens in new tab)" notes.
 - A new page with content goes in `SEARCH_PAGES` in `main.js` and needs the header's search markup (copy it from
   `index.html`); the checks fail otherwise.
-- On phones the button shows only its icon, and the name beside the logo is hidden below 432px wide so the header
-  stays on one line. Pages without search (the résumé viewer) keep the name.
-- Below 832px wide the section links (About, How I lead, Career, Projects) move to a second row of the header, which
-  scrolls sideways if they don't fit.
+- **Résumé** in every page's header opens `/resume/`, which has the one "Download PDF" link. On phones it and the
+  Search button show only their icons, and the name beside the logo is hidden below 496px wide so the header stays
+  on one line.
+- Below 832px wide the section links (About, How I lead, Career, Projects, Systems) move to a second row of the
+  header, which scrolls sideways if they don't fit. Systems goes to "Systems I've worked on" in Career.
 
 **Search engines and AI assistants:** what they read besides the visible text is in four places. Keep them in step
 with the page when your title, employer or location changes:
@@ -142,7 +145,7 @@ page **https://shayanzafar.github.io/admin/** links to it.
 - **Page views:** the home page, How I work, System design, the résumé viewer and the 404 page. A missing page is recorded as `404: /the-path`; open it
   in the dashboard to see which site linked to it.
 - **Clicks**, listed in the dashboard as events: `request-intro-call` (hero, contact panel, How I work, System design), `email`,
-  `linkedin`, `github`, `resume-pdf` and `site-repo`. Each link carries `data-goatcounter-click` (the event name)
+  `linkedin`, `github`, `resume-pdf` (the download on `/resume/`) and `site-repo`. Each link carries `data-goatcounter-click` (the event name)
   and `data-goatcounter-title`. To count a new link, add both, reusing an existing name and title where it fits.
 - **Tagged links:** add `?ref=name` to any page address, e.g. `https://shayanzafar.github.io/?ref=acme`. Visits through
   it are listed under Referrers as "acme". Add `&campaign=name` as well to group links in the Campaigns panel. No
@@ -170,7 +173,9 @@ The **Site** workflow (`.github/workflows/site.yml`) runs on every push to `mast
 and 2 only) and daily at 7:47 Toronto time (EDT):
 
 1. **Checks** (`scripts/check-site.mjs`): every local link, image and anchor resolves; one `<h1>` per page; no
-   duplicate ids; images have alt text; new-tab links are safe; `?v=` asset versions match across pages; and the
+   duplicate ids; images have alt text; every link to another site opens in a new tab with `rel="noopener"` and
+   ends with `<span class="new-tab"> (opens in new tab)</span>` for screen readers (`main.js` adds the same to the
+   GitHub links it builds), while links within the site, `mailto:` and the PDF stay as they are; `?v=` asset versions match across pages; and the
    site's own rules: no phone number or postal code, no casual or placeholder wording, and nothing that says you're looking for work. Visit statistics: every
    public page loads GoatCounter once and shows the footer notice, click events are named consistently, and
    `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). Search engines and AI assistants:

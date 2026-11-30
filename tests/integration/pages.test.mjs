@@ -60,7 +60,10 @@ test('main.js on the home page fills the years and every career toggle, and the 
   assert.equal(textOf(document.querySelector('h1')), 'Shayan Zafar Ahmad');
   const sections = ['about', 'how-i-lead', 'career', 'projects'];
   const navTargets = document.querySelectorAll('.site-nav a').map((a) => a.hash.slice(1));
-  assert.deepEqual(navTargets, sections, 'the nav lists About, How I lead, Career and Projects');
+  assert.deepEqual(navTargets, [...sections, 'systems'], 'the nav lists About, How I lead, Career, Projects and Systems');
+  const systems = document.getElementById('systems');
+  assert.ok(document.getElementById('career').contains(systems), 'Systems is the systems block inside Career');
+  assert.equal(textOf(systems.querySelector('h3')), 'Systems I’ve worked on');
   for (const id of sections) {
     const section = document.getElementById(id);
     assert.ok(section?.querySelector('h2'), `#${id} has a heading`);
@@ -225,10 +228,16 @@ test("the print layout of the home page keeps the résumé's name, headings, dat
   assert.equal(visibleText(careerTitle, screenHidden), 'Career');
   assert.equal(visibleText(careerTitle, printHidden()), 'Experience', 'the résumé calls the career section Experience');
 
-  // Every résumé link on the public pages downloads the same file, a PDF, and is counted.
+  // Each page's header has one Résumé button, to the viewer; the PDF is linked only from there, as a counted download.
+  for (const file of ['index.html', 'how-i-work/index.html', 'system-design/index.html', 'resume/index.html']) {
+    const buttons = page(file).querySelectorAll('.site-header a.site-header__resume');
+    assert.equal(buttons.length, 1, `${file}: one Résumé button in the header`);
+    assert.equal(target(file, buttons[0].href), 'resume/index.html', `${file}: it opens the viewer`);
+    assert.equal(textOf(buttons[0]), 'Résumé');
+  }
   const links = PUBLIC_PAGES.flatMap((file) => page(file).querySelectorAll('a[href]')
     .filter((a) => /Resume\.pdf$/.test(a.href)).map((a) => ({ file, a })));
-  assert.ok(links.length >= 3, 'the hero, the career section and How I work link the résumé');
+  assert.deepEqual([...new Set(links.map(({ file }) => file))], ['resume/index.html'], 'only the viewer links the PDF');
   for (const { file, a } of links) {
     assert.equal(target(file, a.href), 'assets/Shayan_Zafar_Ahmad_Resume.pdf', `${file}: ${a.href}`);
     assert.ok(a.hasAttribute('download'), `${file}: the résumé link downloads`);
@@ -298,6 +307,27 @@ test('every intro-call, email and LinkedIn link on the public pages goes to one 
   const home = page('index.html');
   assert.ok(home.querySelector('.hero').querySelectorAll('a').some((a) => a.href === CAL), 'the hero has the intro call');
   assert.ok(home.getElementById('contact').querySelectorAll('a').some((a) => a.href === CAL), 'the contact panel has the intro call');
+});
+
+test('every link to another site opens in a new tab and says so, and keeps its click event', () => {
+  const outside = [];
+  const counted = new Set();
+  for (const file of PAGES) {
+    for (const a of page(file).querySelectorAll('a[href]')) {
+      const host = /^https?:/.test(a.href) ? hostOf(a.href) : null;
+      if (!host || host === 'shayanzafar.github.io') continue;
+      outside.push(a.href);
+      assert.equal(a.target, '_blank', `${file}: ${a.href} opens in a new tab`);
+      assert.match(a.rel, /noopener/, `${file}: ${a.href} has rel="noopener"`);
+      assert.equal(textOf(a.querySelector('.new-tab')), '(opens in new tab)', `${file}: ${a.href} says it opens a new tab`);
+      if (a.hasAttribute('data-goatcounter-click')) counted.add(a.getAttribute('data-goatcounter-click'));
+    }
+  }
+  for (const host of ['www.linkedin.com', 'github.com', 'www.senecapolytechnic.ca', 'app.diagrams.net', 'cal.com', 'www.goatcounter.com']) {
+    assert.ok(outside.some((href) => hostOf(href) === host), `a link to ${host} is checked`);
+  }
+  // GoatCounter counts a click from the link's data-goatcounter-click, whatever tab it opens in: the outside links keep theirs.
+  assert.deepEqual([...counted].sort(), ['github', 'linkedin', 'request-intro-call', 'site-repo']);
 });
 
 test('the 404 page counts the missing address, works at any path and leads back home', () => {

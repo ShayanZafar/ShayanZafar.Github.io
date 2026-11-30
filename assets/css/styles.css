@@ -417,7 +417,9 @@ svg {
 
 /* Site search: the button in the header opens a panel under it with the combobox (main.js). */
 
-.visually-hidden {
+/* .new-tab: the "(opens in new tab)" note inside each outside link, read out but not shown or printed. */
+.visually-hidden,
+.new-tab {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -466,10 +468,80 @@ svg {
   }
 }
 
-/* With the search button there, the name beside the logo fits on one line from 27rem. Pages without search keep it. */
-@media (max-width: 26.99rem) {
-  .js .site-header__inner:has([data-search-toggle]) .brand__name {
+/* The one résumé link: a button in every header that opens /resume/, where the PDF downloads. Like search, it shows
+   only its icon on phones, with its name kept for screen readers; it sits at the right when there's no search button. */
+.site-header__resume {
+  padding-inline: 0.625rem;
+  border-color: var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.site-header__resume:hover,
+.site-header__resume[aria-current] {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+@media (max-width: 51.99rem) {
+  .site-header__inner:not(:has([data-search-toggle])) .site-header__resume,
+  html:not(.js) .site-header__resume {
+    margin-left: auto;
+  }
+}
+
+/* The label also gives way where the header's section links first join it on one row (52rem to 60rem). */
+@media (max-width: 39.99rem), (min-width: 52rem) and (max-width: 59.99rem) {
+  .site-header__resume-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* With the search and résumé buttons there, the name beside the logo fits on one line from 31rem. */
+@media (max-width: 30.99rem) {
+  .site-header__inner:has(.site-header__resume) .brand__name {
     display: none;
+  }
+}
+
+/* The words that matched, marked for a few seconds after a jump from search (main.js): painted with the CSS Custom
+   Highlight API, or a <mark> where it isn't supported. Colour only, so nothing moves; the fallback fades out unless
+   the visitor prefers reduced motion. */
+:root {
+  --search-mark: #ffec99;
+}
+
+::highlight(search-match) {
+  background-color: var(--search-mark);
+  color: var(--text);
+}
+
+.search-mark {
+  background-color: var(--search-mark);
+  color: var(--text);
+  animation: search-mark-fade 4s ease-in forwards;
+}
+
+@keyframes search-mark-fade {
+  0%,
+  75% { background-color: var(--search-mark); }
+  100% { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-mark {
+    animation: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --search-mark: #5c4a00;
   }
 }
 
@@ -678,19 +750,6 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.hero__resume,
-.hero__resume-view {
-  color: var(--text-muted);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.hero__resume:hover,
-.hero__resume-view:hover {
-  color: var(--accent);
-  text-decoration: underline;
 }
 
 /* Small avatar above the name on phones; large portrait beside it on desktop. */
@@ -1238,7 +1297,14 @@ svg {
 
 /* The project card's figures: the hero's stat grid, tighter */
 .stats--project {
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 1.5rem;
+}
+
+@media (min-width: 36rem) {
+  .stats--project {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .stats--project .stat__value {
@@ -2521,6 +2587,10 @@ svg {
 /* 9. Print — produces a clean, two-page résumé ---------------------------- */
 
 @media print {
+  .new-tab {
+    display: none;
+  }
+
   @page {
     size: letter;
     margin: 0.45in 0.55in;
