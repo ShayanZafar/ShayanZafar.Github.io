@@ -109,7 +109,7 @@ test('the résumé link downloads the PDF, and the print layout renders to at mo
   expect(pages).toBeLessThanOrEqual(2);
 });
 
-test('the résumé viewer shows both pages, fits a phone in light and dark, and downloads the PDF and SVGs', async ({ page }) => {
+test('the résumé viewer shows both pages, fits a phone in light and dark, and downloads the PDF', async ({ page }) => {
   await page.goto('/');
   await page.locator('.hero__resume-view').click();
   await expect(page).toHaveURL(/\/resume\/$/);
@@ -124,8 +124,7 @@ test('the résumé viewer shows both pages, fits a phone in light and dark, and 
 
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download PDF' }).click()]);
   expect(pdf.suggestedFilename()).toBe('Shayan_Zafar_Ahmad_Resume.pdf');
-  const [svg] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'SVG, page 2' }).click()]);
-  expect(svg.suggestedFilename()).toBe('Shayan_Zafar_Ahmad_Resume-page-2.svg');
+  await expect(page.locator('a[download]')).toHaveCount(1);
 
   // The page stays white paper in dark mode, and at phone width it fills the width without sideways scrolling.
   const sheet = () => pages.first().evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -153,6 +152,43 @@ test('How I work shows its three parts and links back to the home page', async (
   await page.locator('.article__back').click();
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shayan Zafar Ahmad');
+});
+
+test('System design shows each project with a diagram that fits a phone in light and dark, and opens it in draw.io', async ({ page, site }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /How the four products are built/ }).click();
+  await expect(page).toHaveURL('/system-design/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('System design');
+
+  const toc = page.getByRole('navigation', { name: 'On this page' });
+  for (const name of ['Proximity', 'Cookery', 'Corpus', 'ThirteenF']) {
+    await toc.getByRole('link', { name }).click();
+    await expect(page.getByRole('heading', { level: 2, name })).toBeInViewport();
+    await expect(page.getByRole('list', { name: `How ${name} fits together` })).toBeVisible();
+  }
+
+  // On a laptop the boxes run left to right; on a phone they stack, in both themes, without sideways scrolling.
+  const boxes = page.getByRole('list', { name: 'How Proximity fits together' }).getByRole('listitem');
+  const [first, second] = [await boxes.nth(0).boundingBox(), await boxes.nth(1).boundingBox()];
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    const [top, next] = [await boxes.nth(0).boundingBox(), await boxes.nth(1).boundingBox()];
+    expect(next.y).toBeGreaterThan(top.y + top.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  }
+  const box = (prop) => boxes.first().evaluate((el, p) => getComputedStyle(el)[p], prop);
+  expect(await box('backgroundColor')).toBe('rgb(19, 22, 28)');
+
+  // "Open in draw.io" opens an editable copy in a new tab; the page itself loads nothing from diagrams.net.
+  expect(site.external.filter((url) => new URL(url).hostname === 'app.diagrams.net')).toEqual([]);
+  const [tab] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.locator('#proximity').getByRole('link', { name: 'Open in draw.io' }).click(),
+  ]);
+  await tab.waitForLoadState();
+  expect(tab.url()).toMatch(/^https:\/\/app\.diagrams\.net\/#R[A-Za-z0-9%]+/);
 });
 
 test('the intro-call, email and LinkedIn links go where they say, with GoatCounter loaded to count them', async ({ page, site }) => {

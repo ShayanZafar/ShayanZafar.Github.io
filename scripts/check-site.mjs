@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { instructionReport } from './instruction-files.mjs';
+import { PAGE as DIAGRAM_PAGE, diagramProblems } from './drawio.mjs';
 
 const argv = process.argv.slice(2);
 const ROOT = resolve(argv.includes('--root') ? argv[argv.indexOf('--root') + 1] : join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -21,10 +22,10 @@ const CHECK_EXTERNAL = argv.includes('--external') || argv.includes('--external-
 const CHECK_INTERNAL = !argv.includes('--external-only');
 
 const SITE_ORIGIN = 'https://shayanzafar.github.io/';
-const PAGES = ['index.html', 'how-i-work/index.html', 'resume/index.html', '404.html', 'admin/index.html'];
-const PAGES_NEEDING_DESCRIPTION = ['index.html', 'how-i-work/index.html', 'resume/index.html'];
+const PAGES = ['index.html', 'how-i-work/index.html', 'system-design/index.html', 'resume/index.html', '404.html', 'admin/index.html'];
+const PAGES_NEEDING_DESCRIPTION = ['index.html', 'how-i-work/index.html', 'system-design/index.html', 'resume/index.html'];
 // Site search: every page with content has the search in its header, and main.js indexes it (SEARCH_PAGES).
-const SEARCHABLE_PAGES = ['index.html', 'how-i-work/index.html'];
+const SEARCHABLE_PAGES = ['index.html', 'how-i-work/index.html', 'system-design/index.html'];
 const SEARCH_MARKUP = ['data-search-toggle', 'id="site-search"', 'role="combobox"', 'role="listbox"', 'data-search-status'];
 const RESUME_PDF = 'assets/Shayan_Zafar_Ahmad_Resume.pdf';
 // The résumé as SVG, one file per PDF page, made from the PDF by scripts/resume-svg.mjs (the Site workflow reruns it
@@ -362,9 +363,11 @@ function checkResumeSvg() {
     const svg = read(file);
     if (!/^(<\?xml[^>]*>\s*)?<svg\b[^>]*viewBox="0 0 612 792"/.test(svg)) error(file, 'should be a letter-size SVG page (viewBox="0 0 612 792"): remake it with node scripts/resume-svg.mjs');
     else if (!/<rect x="0" y="0" width="612" height="792" fill="#ffffff"\/>/.test(svg)) error(file, 'needs its white sheet, so it reads on dark screens: remake it with node scripts/resume-svg.mjs');
-    const download = tags(s, 'a').some((a) => a.includes(`href="${src}"`) && /\sdownload[\s>]/.test(a));
-    if (!download) error(RESUME_VIEWER, `offers no download of ${src}`);
   });
+  // The PDF is the one download (owner, 2026-11-30): the SVG pages are for reading in the browser, not for saving.
+  const downloads = tags(s, 'a').filter((a) => /\sdownload[\s>]/.test(a)).map((a) => a.match(/href="([^"]*)"/)?.[1]);
+  if (!downloads.includes(`/${RESUME_PDF}`)) error(RESUME_VIEWER, `must offer the PDF as a download (/${RESUME_PDF})`);
+  for (const href of downloads) if (href !== `/${RESUME_PDF}`) error(RESUME_VIEWER, `offers ${href} as a download; the PDF is the only one`);
   if (exists(SITE_WORKFLOW) && !withoutLineComments(read(SITE_WORKFLOW)).includes(RESUME_SVG_STEP)) {
     error(SITE_WORKFLOW, `must remake the résumé SVGs after rendering the PDF (${RESUME_SVG_STEP})`);
   }
@@ -400,6 +403,13 @@ function checkSearch() {
   for (const path of paths) {
     if (!SEARCHABLE_PAGES.some((page) => servedPath(page) === path)) error(main, `SEARCH_PAGES lists ${path}, which isn't a page with content`);
   }
+}
+
+// System design diagrams: each one's "Open in draw.io" link must open the same boxes, in the same order, as the list on
+// the page, in a new tab. node scripts/drawio.mjs rebuilds the links after a diagram changes.
+function checkDiagrams() {
+  if (!exists(DIAGRAM_PAGE)) { error(DIAGRAM_PAGE, 'is missing'); return; }
+  for (const problem of diagramProblems(read(DIAGRAM_PAGE))) error(DIAGRAM_PAGE, problem);
 }
 
 function checkGitHubSnapshot() {
@@ -583,7 +593,7 @@ async function checkExternalLinks() {
 const started = Date.now();
 const summaries = [];
 if (CHECK_INTERNAL) {
-  checkPages(); checkAssets(); checkDiscovery(); checkSearch(); checkGitHubSnapshot(); checkNotDeployed(); checkTestsRun(repoFiles().files);
+  checkPages(); checkAssets(); checkDiscovery(); checkSearch(); checkDiagrams(); checkGitHubSnapshot(); checkNotDeployed(); checkTestsRun(repoFiles().files);
   summaries.push(checkCoreFlows(), checkInstructionFiles());
 }
 const externalCount = CHECK_EXTERNAL ? await checkExternalLinks() : 0;

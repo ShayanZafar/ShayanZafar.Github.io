@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System design — Shayan Zafar Ahmad</title>
+  <meta name="description" content="How Shayan Zafar Ahmad designed four products: the architecture of each, the trade-offs behind it, how it stays reliable on free tiers, and where AI agents fit in the work.">
+  <meta name="author" content="Shayan Zafar Ahmad">
+  <link rel="canonical" href="https://shayanzafar.github.io/system-design/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbf9">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0e12">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Shayan Zafar Ahmad">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:url" content="https://shayanzafar.github.io/system-design/">
+  <meta property="og:title" content="System design — Shayan Zafar Ahmad">
+  <meta property="og:description" content="The architecture and trade-offs of four products I’m building, with a diagram for each.">
+  <meta property="og:image" content="https://shayanzafar.github.io/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Shayan Zafar Ahmad, Senior Software Engineering Manager">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=2026-11-30g">
+
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/assets/js/main.js?v=2026-11-30g" defer></script>
+
+  <!-- Anonymous, cookie-free visit statistics (GoatCounter). Visits from localhost and 127.0.0.1 are never counted. -->
+  <script data-goatcounter="https://shayanzafar.goatcounter.com/count" src="https://gc.zgo.at/count.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </svg>
+
+  <header class="site-header" id="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="/" aria-label="Shayan Zafar Ahmad — home">
+        <span class="brand__mark" aria-hidden="true">SZ</span>
+        <span class="brand__name">Shayan Zafar Ahmad</span>
+      </a>
+      <nav class="site-nav" aria-label="Site">
+        <ul>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#how-i-lead">How I lead</a></li>
+          <li><a href="/#career">Career</a></li>
+          <li><a href="/#projects">Projects</a></li>
+        </ul>
+      </nav>
+      <button class="site-search__toggle btn btn--ghost btn--sm" type="button" aria-expanded="false" aria-controls="site-search" aria-keyshortcuts="/" title="Search this site (press /)" data-search-toggle>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <span class="site-search__toggle-label">Search</span>
+      </button>
+      <a class="btn btn--primary btn--sm" href="/#contact">Get in touch</a>
+    </div>
+    <!-- Site search: a combobox that suggests matching sections from every page as you type (main.js). -->
+    <div class="site-search" id="site-search" hidden>
+      <div class="container site-search__inner">
+        <label class="visually-hidden" for="site-search-input">Search this site</label>
+        <div class="site-search__field">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+          <input class="site-search__input" id="site-search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Search, e.g. Kafka or hiring">
+        </div>
+        <ul class="site-search__results" id="site-search-results" role="listbox" aria-label="Matching sections" hidden></ul>
+        <p class="site-search__empty" data-search-empty hidden></p>
+        <p class="visually-hidden" role="status" data-search-status></p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="article">
+    <div class="container article__container">
+      <header class="article__header">
+        <a class="article__back" href="/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg>shayanzafar.github.io</a>
+        <p class="pill">Architecture and trade-offs</p>
+        <h1 class="article__title">System design</h1>
+        <p class="article__lead">
+          These are the four products I’ve been building since October, written up the way I’d want a design review to
+          read: what the problem is, how the pieces fit, and what I chose and gave up. The code is private, so this is
+          the summary rather than the source.
+        </p>
+        <p class="article__byline">Shayan Zafar Ahmad · Updated <time datetime="2026-11">November 2026</time></p>
+
+        <div class="article__thread">
+          <p class="mini-heading">The common thread</p>
+          <p>All four run on free tiers or on my own computer, which shaped more of these decisions than anything else.</p>
+        </div>
+
+        <nav class="article__toc" aria-label="On this page">
+          <ol>
+            <li><a href="#proximity">Proximity</a></li>
+            <li><a href="#cookery">Cookery</a></li>
+            <li><a href="#corpus">Corpus</a></li>
+            <li><a href="#thirteenf">ThirteenF</a></li>
+          </ol>
+        </nav>
+      </header>
+
+      <!-- Each diagram is an ordered list of boxes. Its "Open in draw.io" link carries the same boxes; after editing a
+           list, run node scripts/drawio.mjs to rebuild the link (scripts/check-site.mjs fails until they match). -->
+
+      <!-- Proximity -->
+      <section class="article__part" id="proximity" aria-labelledby="proximity-title">
+        <p class="section__num">Map app · Toronto</p>
+        <h2 class="article__h2" id="proximity-title">Proximity</h2>
+        <p class="article__intro">
+          What’s worth doing within a short walk of where I’m standing, in the next few hours? Toronto publishes a lot
+          of event data, but it’s spread across the City, the library, ticketing sites and venue calendars, each in its
+          own format.
+        </p>
+
+        <figure class="flow-figure" data-diagram="Proximity">
+          <ol class="flow" aria-label="How Proximity fits together">
+            <li class="flow__step"><span class="flow__label">Public sources</span> <span class="flow__note">City and library open data, ticketing, venue calendars</span></li>
+            <li class="flow__step"><span class="flow__label">Ingest job</span> <span class="flow__note">17 adapters, every six hours</span></li>
+            <li class="flow__step"><span class="flow__label">Postgres + PostGIS</span> <span class="flow__note">One event model, past events cleared nightly</span></li>
+            <li class="flow__step"><span class="flow__label">Map API</span> <span class="flow__note">Read-only, with a snapshot if the database is down</span></li>
+            <li class="flow__step"><span class="flow__label">Map in the browser</span> <span class="flow__note">Your location stays on the device</span></li>
+          </ol>
+          <figcaption class="flow-figure__caption">
+            How data reaches the map.
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZfNbtswDICfhscBsuQl7XF2m6KHYsVy2pG2GVurLBmynJ89%2FSBbTly0XQ0Ma1AkJ5MUGYrkJ1sg0nq%2FkYpA3IJIC4mlxRo4kwWIG%2BC8sWYva%2BkOwDlwprGmwfA4NfTO9f7OYlM9mIIUcFbaMUY0%2BHrFWv4O%2FhEbtA2WQcOOkawxboyZklKTfAav1RvWaIxpSbs5Dm3IYouqC2kAXygHIsmAL0r%2F8NhlSubAWWs6m1M7LgC%2BOq45OtlRk%2FalYagL4EzJzKL1smlIA2cFOgSeAmdO5k%2FkpC4HcUu6I%2BAsR0W6QNsO%2BbXuoEJ%2B1nS6IJ9%2FBCLZVdLRusHcW3cWGxBJ5WoVzGjzUPKIg0g2UqnUKGP7UGLT%2F0AkrbPmiSaWa0SGV97DaDfRR1%2BjZZQF%2FRhZ9AXoy0jW0f7NXkTTWSFTk%2BtrEhxCq9hhEOMg7mThquC%2FDLqKZFmFoFfxoMN2kMtj4FPfga9C698Yg%2Bj9MbjXJbUOOPtlsnkjEC19WgU2jnwffXtpS%2F2WW7n32zDdRTU4Pl%2BHKXpRZypKWgfRWFeZ0mhUtydtcuoEe1510sU3a80OxE2mTP40qFZSjQte1HuRLaMlHuvo%2F%2FvvVRyPm%2BfnlENbkpsO7ctqW1Lo5PZ5%2FH%2Big884JE3rSusPRwY8Ac684u5%2BPY%2BU75oGOLQHrB7eIGlflh653uJj54rQkj9StZ8PdbgceuLFGenhn5ue6BV6%2BEfRI96n5wEb4Ozb4%2F08XH4QFl%2BM9tOf9hPgKp%2Bk37XGpq2MZ0Zu%2FI4rCl8bGbb%2BUXqKCrPTlwPO4uqM4IjPDQ5%2FBRzxUeDEc8GR%2BjjqmTW7luw8jn6azvqvc5Ojk0b3fcKDJ8ScIha0lTldDi7X7Iy4xJ8bF%2FEKLvH%2FwQX46nRN7m2T2%2FeoHO%2Fzp0Xhrv8H" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+          </figcaption>
+        </figure>
+
+        <div class="trait" id="proximity-built">
+          <h3 class="trait__title">How it’s built</h3>
+          <p>
+            One scheduled job is the only part that talks to the outside sources. Every six hours it runs 17 adapters,
+            turns each source’s records into one shared event model, removes duplicates and writes to Postgres with
+            PostGIS. The web app (Next.js on Vercel) asks the database for what’s inside the map’s current box, using a
+            read-only key, and draws it with MapLibre. A database job deletes past events each night.
+          </p>
+        </div>
+
+        <div class="trait" id="proximity-decisions">
+          <h3 class="trait__title">Decisions and trade-offs</h3>
+          <ul class="design-points">
+            <li>It costs nothing to run. That one constraint set the six-hour refresh, the cap of 1,000 pins per view and the fallback below.</li>
+            <li>No source gets code until its terms have been read. I left out Meetup, whose terms forbid reuse, and paused three venue calendars until each one gives permission. Some events are missing as a result, which I’d rather have than a takedown.</li>
+            <li>A series posted as one record per date should be one pin, so duplicates are matched on the kind of event, a normalised title and a small grid square, not on title and date.</li>
+            <li>Your location never leaves the browser. The server only sees the map box.</li>
+            <li>I kept accessibility, best practices and SEO scores at 100 and accepted a mobile performance score near 50, because the WebGL map dominates the phone’s main thread. Zooming in and short pans are answered from the last result, with no new request.</li>
+            <li>With 1,000 pins, downtown used to crowd out everything else, so the cap is now shared across an 8 by 8 grid over the view.</li>
+          </ul>
+        </div>
+
+        <div class="trait" id="proximity-running">
+          <h3 class="trait__title">Keeping it running</h3>
+          <p>
+            If the database can’t be reached, the app answers from a snapshot bundled with the build. The health check
+            fails when the newest run is more than 13 hours old or a source returns nothing, and a daily check opens a
+            GitHub issue when it does. If GitHub’s scheduler stops, a daily run on Vercel picks up each source. Items
+            expire per source, so one failed adapter can’t remove another’s events. I deploy to production by hand.
+          </p>
+          <p class="trait__proof"><span class="principle__label">Agents</span>
+            One agent reads a proposed source’s terms and robots file and returns a verdict before any adapter exists;
+            another builds the adapter with its fixture test. A third reviews every migration, permission change and
+            anything touching location privacy, and can’t edit code.
+          </p>
+        </div>
+      </section>
+
+      <!-- Cookery -->
+      <section class="article__part" id="cookery" aria-labelledby="cookery-title">
+        <p class="section__num">Cookbook</p>
+        <h2 class="article__h2" id="cookery-title">Cookery</h2>
+        <p class="article__intro">
+          Find something to cook from what’s in season where you live and what’s already in the kitchen, and know what
+          the dish does for you.
+        </p>
+
+        <figure class="flow-figure" data-diagram="Cookery">
+          <ol class="flow" aria-label="How Cookery fits together">
+            <li class="flow__step"><span class="flow__label">Licensed recipe sources</span> <span class="flow__note">Kept only with credit, licence and link</span></li>
+            <li class="flow__step"><span class="flow__label">Build</span> <span class="flow__note">House style, a small index and 32 shards</span></li>
+            <li class="flow__step"><span class="flow__label">Browser app</span> <span class="flow__note">React, search on every keystroke</span></li>
+            <li class="flow__step"><span class="flow__label">Accounts and model calls</span> <span class="flow__note">Supabase with row-level security, functions that hold the keys</span></li>
+          </ol>
+          <figcaption class="flow-figure__caption">
+            How a recipe reaches the kitchen.
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5VfbbtswDP0aPg6QpSzpHpu02YBtL8sXMDJjC5Elg5bjZF8%2FyJadFG3XAMVWFM1TeChSNI%2BOLqBW1XFnLIG6B7XKDRaMFUhhclB3IKX2fk98AilBCocVDfDqDPeB1fErY13%2B9DlZkKLgMT4bIiOwMb9TdCYGtMYiIWLKxN6HMeeKrL2oZYhaP%2BPNxpxMLlwT0KQqDmjbVAbIuQ2glluQ8yL%2B%2BWE0uYZykIJJm5pAisa3rKkZx4JcT8OneB6R71QHkMI7ewIpOhNKkEIz5SaAXIEUNs6gY150eW%2B7%2FVBXE0421cW%2BdTnFujNQy640gTY16ujtGGtQyzJUNrmRdWp1JkEtd8balbee%2B1Rq1%2F9ALZvAfk8Xni%2BIAm9ihHfhAs8%2BZ4tsm%2FAxs%2Bq%2Ftm8fcaDjsxxkl2uEfEUhLhuRAhJF4jSYs2R2Jg9lil8krCRTlCnpzWzAsBnsYkp85hvkOlH%2BDP3Zy%2FQvW2Pz64j%2B5tuGJtZ6ajGaFQ6zupyOE8mq57dEzpsPxPXs7cim7FGfKS9ok0zPofSFd2jvz%2BjyzIR42HVy%2BS2z70Ddba3X%2BwFaGzsOeNTv%2BXaRLXDqY5z7710ct5mHW1VALihcrt%2FH3WayGMzhYf5XCUVeIRT2XUMcZ6rr6wTzi1CnPbAhZF3222RszqE%2FWcSeTkMfP45EZvM3lIh83xLJnpCI%2FF8SUS9L5FZr37rQTIdAlS5LGq298jaxaWvcYn%2FOpKsE%2B%2B6TpUOfqCHdsgmnQVS71ulgvIsThhLjLaT08TQToaQkr4%2BjrPnNGypLvW9lySeUpf6NskCuzw%2BA3nfxrhjB8ZVyHpReMH8A" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+          </figcaption>
+        </figure>
+
+        <div class="trait" id="cookery-built">
+          <h3 class="trait__title">How it’s built</h3>
+          <p>
+            A React app with no server of its own for accounts. Recipes come from licensed sources, and the build keeps
+            only those that carry their credit, licence and link. The build also splits them into a small index the page
+            reads at once and 32 files it reads one at a time when a recipe is opened. Accounts and saved plans are in
+            Supabase Postgres, where row-level security decides what each person can read. Three small serverless
+            functions hold the API keys: a recipe search proxy, plain-English questions answered by Claude Haiku, and a
+            function that writes a recipe when Cookery has none for what was asked.
+          </p>
+        </div>
+
+        <div class="trait" id="cookery-decisions">
+          <h3 class="trait__title">Decisions and trade-offs</h3>
+          <ul class="design-points">
+            <li>Without an app server, the access rules live in SQL. That puts weight on migrations, so the same database tests run on Postgres compiled to WebAssembly in CI and against the real project inside a transaction that is rolled back.</li>
+            <li>Data reaches the database only through a quality gate. If one row fails its check, the whole load is refused. Adding data is slower; the catalogue is never half loaded.</li>
+            <li>Plain-English search is read against fixed lists first, with no model, and a 30-phrase benchmark sets the bar a model would have to beat. The model answers what the rules can’t, with a second provider as a fallback and a daily cap on questions.</li>
+            <li>A written recipe is kept only when it uses Cookery’s own foods and passes the same bar as an imported one. The page works out its nutrition from Cookery’s data rather than trusting the model’s numbers.</li>
+            <li>An architecture review I asked for found five recipe lists merged at render time, each with its own loading flag, which is why counts were wrong until the files arrived. Earlier fixes had added build-time constants, a second way to count. I replaced them with one place that owns every recipe.</li>
+          </ul>
+        </div>
+
+        <div class="trait" id="cookery-running">
+          <h3 class="trait__title">Keeping it running</h3>
+          <p>
+            Search runs on every keystroke over thousands of recipes on a phone, so each recipe’s words are normalised
+            once and kept, rankings are cached until the pot or month changes, and the results render a moment behind
+            the typing. Errors the page doesn’t catch are reported to the server log. The app has been members-only
+            since November, and I approve each sign-up.
+          </p>
+          <p class="trait__proof"><span class="principle__label">Agents</span>
+            Some agents audit as a specialist would: a cook checking recipes for missing steps and wrong amounts, a
+            nutrition reviewer checking numbers and absorption notes. A UI reviewer screenshots each change on phone and
+            laptop in light and dark. Decisions go in one file each; there are over 180.
+          </p>
+        </div>
+      </section>
+
+      <!-- Corpus -->
+      <section class="article__part" id="corpus" aria-labelledby="corpus-title">
+        <p class="section__num">Health encyclopedia</p>
+        <h2 class="article__h2" id="corpus-title">Corpus</h2>
+        <p class="article__intro">
+          An encyclopedia of the human body where an organ, a nerve, a vitamin and a medicine all link to each other,
+          each page reads at three depths, and every number has a source.
+        </p>
+
+        <figure class="flow-figure" data-diagram="Corpus">
+          <ol class="flow" aria-label="How Corpus fits together">
+            <li class="flow__step"><span class="flow__label">Page data files</span> <span class="flow__note">610 typed pages, each fact cited</span></li>
+            <li class="flow__step"><span class="flow__label">Build checks</span> <span class="flow__note">Citations, links, reach from the body</span></li>
+            <li class="flow__step"><span class="flow__label">Pre-rendered pages</span> <span class="flow__note">One HTML file per page</span></li>
+            <li class="flow__step"><span class="flow__label">Browser</span> <span class="flow__note">3D body, page text loaded on open</span></li>
+          </ol>
+          <figcaption class="flow-figure__caption">
+            How a page gets from a data file to a reader.
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5VfbjtowEP2aeazkCwX62GSX9qGrVqI%2FYJIhsXDsaGIW6NdXTpwQxLKNVLWrFTyg%2BNhnMp7jY8cg0%2Bq41QZBPoJMc60KUhUIpnOQDyBE5qjeNyAECGZVhR2aDmhLq45fSNXlk8vRgGAF9WzeEQOw1r8imbMOrVURETZEIud8HzNFY0aZdKzVjV7exyS0fgqhiVk8K7OPaYCYGw8y2YCYF%2BHhR8hQsFx5BYKFMjX9GBCrYdjAox6Zhzkyf6oxjxNtQKQgGKqsDKFU5kGwTPswIKTR%2BJOJaZDb2xxDmhxkcii1x3WtstB7IFWDTEpfmditKIuV5QJkstXGpM44akPJbfsDmTSe3A5HPZ%2BUYmoZGM76Ec4%2F8gXfRLyPLNtJttVC8ni8WXI%2BXhLoKvR0AsEiISrCTl1zFpsHnfsy8hcRK1EXZQy6nHWYarp2MQQ%2BywtiFRW%2BoTb%2Fs9rJXpsgV1ZitpsodKq98trZKK%2FRdhcfqZeaXPCTL8NK2rj8dEd6z95OcORXdca8wHVsOvKlK5xV5vGMJmcl2GXV0eafidwB5MPGuGzXQStt%2BgFX9Z5vFnyhhjqGd79eRcEat6cML3cnr6hAP17D19UmNMrr58v4f2UWMWFrJPxAaHOk8RY3xTLfbXDC159P3%2BKeGuhI%2FYFwN%2B6Yzd%2FQHeJ9u4O%2F4A7xv9whJxwl5A5NWNNTDBFCxJMhHVzAPB7DJ4JxKm8d5mz4q9Hej0Pmyzd0iHzfDhEvOET%2BG4eAWJ0%2F29u%2B0W2gB%2FubxXlQvHX8Bg%3D%3D" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+          </figcaption>
+        </figure>
+
+        <div class="trait" id="corpus-built">
+          <h3 class="trait__title">How it’s built</h3>
+          <p>
+            No server and no database. Each of the 610 pages is a typed data file. The build checks them, renders every
+            page to its own HTML file, and the browser loads a page’s full text only when it opens. It also builds into
+            a single HTML file that opens from disk. Readers start from a 3D body model.
+          </p>
+        </div>
+
+        <div class="trait" id="corpus-decisions">
+          <h3 class="trait__title">Decisions and trade-offs</h3>
+          <ul class="design-points">
+            <li>I tested the static approach against every item on the roadmap before committing to more content. It still holds, it costs nothing to host, and every content change is a reviewable pull request. The trade-off is a build that takes longer as pages grow.</li>
+            <li>The checks act as the editor. A build fails if a citation points outside its page’s sources, a relation uses a verb outside the agreed vocabulary, or a page can’t be reached by clicking the body. Lists of known gaps are allowed to shrink, never grow.</li>
+            <li>The architecture review found that citations numbered by position could silently point at the wrong source after an edit. A check now compares each source list with the main branch. Page files stay pure data, so moving them to JSON or an editor later stays mechanical.</li>
+            <li>Food values and intake tables are pulled from USDA and NIH data by a monthly pull request, not typed by hand.</li>
+          </ul>
+        </div>
+
+        <div class="trait" id="corpus-running">
+          <h3 class="trait__title">Keeping it running</h3>
+          <p>
+            A monthly job checks every cited source and opens one issue for anything corrected, retracted or moved. It
+            never edits content. Clinical pages are tracked for sign-off by a clinician. The same checks run on Linux for
+            every pull request and on Windows once a month.
+          </p>
+          <p class="trait__proof"><span class="principle__label">Agents</span>
+            One agent writes pages in batches so they pass the checks the first time. A separate, read-only agent
+            confirms each cited claim against its source. Another merges the other open pull requests into a branch
+            before it’s called ready, to catch the clashes git can’t see.
+          </p>
+        </div>
+      </section>
+
+      <!-- ThirteenF -->
+      <section class="article__part" id="thirteenf" aria-labelledby="thirteenf-title">
+        <p class="section__num">Data app</p>
+        <h2 class="article__h2" id="thirteenf-title">ThirteenF</h2>
+        <p class="article__intro">
+          For every US stock and ETF, are more funds holding it this quarter or fewer, and who moved? The answer is in
+          the SEC’s 13F filings, but they arrive as quarterly data sets that need a lot of cleaning.
+        </p>
+
+        <figure class="flow-figure" data-diagram="ThirteenF">
+          <ol class="flow" aria-label="How ThirteenF fits together">
+            <li class="flow__step"><span class="flow__label">SEC data sets</span> <span class="flow__note">Paced, identified requests</span></li>
+            <li class="flow__step"><span class="flow__label">Raw files</span> <span class="flow__note">Kept exactly as downloaded</span></li>
+            <li class="flow__step"><span class="flow__label">DuckDB model</span> <span class="flow__note">Rebuilt in SQL, in one transaction</span></li>
+            <li class="flow__step"><span class="flow__label">Ticker mapping</span> <span class="flow__note">A fallback chain, with source health</span></li>
+            <li class="flow__step"><span class="flow__label">Local web app</span> <span class="flow__note">FastAPI, charts as SVG</span></li>
+          </ol>
+          <figcaption class="flow-figure__caption">
+            How a quarter’s filings become a page.
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZdRb5swEMc%2Fzb0bmyXtY0lKNa2Tuqba%2BwEXsGJsZpyS7NNPBpOkartEmtaoSp5y%2F%2FOdzZ1%2FBoOY1ZulVATiFsSskFharIEzWYCYA%2BeuktYR6SVwDpxprGlwPAVH6h19cL25s9hU301BCjgr7ZgjGmK9sJC%2FQ3zEBrXBMihsl8ka48acM1LqYD1DVPqONxpzWtLulIA2rOIZ1TosA%2FhEORBJBnxS%2Bj%2BL2xlwVqBD4Kwl144jgKe7QbsoOyoPmFMBfNbPRtrJpfQ2s%2FRrTa3P4idu3VaFia1Z64L8wiIQSVdJR4sGc%2B%2FtLDYgksrVKrjR5qGWEQeRLKVSM6OM7VOJZf8DkbTOmhUdeK4RGV75CKPdgR59iaZRFvQxs%2BgfrK8PWUebd4scHW4CMjU5uwXOQkDoAdsOZhzMThauCvHToFUkyyokvYoHDdvBLneJ9w0FnoaevtPf6Hh%2FH7EDzjwEJ3b2GzUOOKMN5k5thxVyVphOK4O%2Bg5fT2fh8raXoVZ2pKGkRTGNdZUqjUd3u1WTfCfay6qSLG2tNB2KeKZOvBimVahzwqt6TbBpNcVdHP%2Fffq8hZa9Y2p5cnj0Nbkjvcra%2BrbUmhk88v8%2F8TFvw4FvN1vponwFk9HOinkPFI2VoqD4fUwNnix304AL1lNPnntahbzJ00%2BnI4iSdn5IR%2Fbk6iNzjhH8WJOM7Jk8xXZD0n2DRSl6eRcuNfOahUhvkKOMsr9IzM%2Bj3hqn0N%2FH5A5ZVLYWVydUZWxOdmhb%2FBivgoVuLjrNybHH1MR5mfrWlOgyXF1t08fB34yCu0%2Fut5%2BOpa%2FLy7HDSu2RnRiD83GuINNOL%2FgwbwdH%2BD7X0HF%2BNRHK%2Fa%2B0HhGv4H" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+          </figcaption>
+        </figure>
+
+        <div class="trait" id="thirteenf-built">
+          <h3 class="trait__title">How it’s built</h3>
+          <p>
+            It runs on my computer. An update downloads new SEC data sets, kept exactly as downloaded, loads them into
+            DuckDB, rebuilds every model table from the raw ones in SQL, and maps securities to tickers. A FastAPI app
+            serves server-rendered pages with charts drawn as inline SVG.
+          </p>
+        </div>
+
+        <div class="trait" id="thirteenf-decisions">
+          <h3 class="trait__title">Decisions and trade-offs</h3>
+          <ul class="design-points">
+            <li>Local DuckDB rather than a hosted database: one user, about 4 GB and analytical queries. It costs nothing, and the trade-off is that nobody else can use it.</li>
+            <li>The model is always rebuilt from the raw data, in one transaction. A build that stops part way changes nothing, and a change to a rule applies to all history at once.</li>
+            <li>The SEC is the only source of 13F data, so when it rate-limits, the update waits as long as it’s told to. But it stops at once on the page that means the client isn’t properly identified, because waiting can’t fix that.</li>
+            <li>Tickers come through a fallback chain. If the first service doesn’t know a security, two SEC sources are tried next, and every source’s health is shown on the pages, including when a number has no reliable source.</li>
+            <li>An audit of the stock picks’ backtest found survivorship and look-ahead problems that made past picks look better than they were. It now uses only what was known on each date, keeps a delisted pick’s return to its last price, and counts a quarter only when 90% of its picks have prices. Volume signals can confirm or question a pick but never change the list.</li>
+          </ul>
+        </div>
+
+        <div class="trait" id="thirteenf-running">
+          <h3 class="trait__title">Keeping it running</h3>
+          <p>
+            Only one update runs at a time, held by an operating-system lock. A scheduled daily refresh says what entered
+            and left the list.
+          </p>
+          <p class="trait__proof"><span class="principle__label">Agents</span>
+            A quant reviewer checks every change to the picks or the model for look-ahead and survivorship bias before
+            it’s committed. Claude reviews each pull request on a different model from the one that wrote the code, so
+            their blind spots don’t line up. CodeQL and mutation tests run in CI as well.
+          </p>
+        </div>
+      </section>
+
+      <aside class="article__evidence" aria-labelledby="evidence-title">
+        <h2 class="mini-heading" id="evidence-title">More</h2>
+        <ul>
+          <li><a href="/#projects">Projects</a> how I run the work with AI agents</li>
+          <li><a href="/how-i-work/">How I work</a> my engineering and management style</li>
+          <li><a href="/resume/">Résumé in the browser</a> the roles behind it</li>
+        </ul>
+        <div class="article__actions">
+          <a class="btn btn--primary" href="https://cal.com/shayan-zafar-ahmad/intro-call" target="_blank" rel="noopener" data-goatcounter-click="request-intro-call" data-goatcounter-title="Request an intro call (Cal.com)">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>
+            Request an intro call
+          </a>
+          <a class="btn btn--secondary" href="mailto:shayan.zafar.ahmad@gmail.com" data-goatcounter-click="email" data-goatcounter-title="Email link">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
+            Email me
+          </a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>© <span data-current-year>2026</span> Shayan Zafar Ahmad · Richmond Hill, Ontario</p>
+      <p>Hand-built with HTML &amp; CSS · <a href="https://github.com/ShayanZafar/ShayanZafar.Github.io" target="_blank" rel="noopener">View source</a></p>
+      <p class="site-footer__note">Anonymous, cookie-free visit statistics by <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -8,8 +8,9 @@ import { join, posix } from 'node:path';
 import test from 'node:test';
 import { parseHTML, textOf } from '../support/mini-dom.mjs';
 import { ROOT, SNAPSHOT_URL, inlineScripts, read, runMain, runScript, settle } from '../support/browser.mjs';
+import { stepsFromXml, xmlFromLink } from '../../scripts/drawio.mjs';
 
-const PUBLIC_PAGES = ['index.html', 'how-i-work/index.html', 'resume/index.html', '404.html'];
+const PUBLIC_PAGES = ['index.html', 'how-i-work/index.html', 'system-design/index.html', 'resume/index.html', '404.html'];
 const PAGES = [...PUBLIC_PAGES, 'admin/index.html'];
 const NOW = '2026-10-18T12:00:00Z';
 const page = (file) => parseHTML(read(file));
@@ -114,8 +115,48 @@ test('main.js on the How I work page fetches nothing and leaves its content as w
   }
 });
 
-test('site search on the real pages suggests sections from both pages, each linking to a section that exists', async () => {
-  const pages = { '/': 'index.html', '/how-i-work/': 'how-i-work/index.html' };
+test('the System design page shows each project with its diagram, and every draw.io link opens the same boxes', async () => {
+  const file = 'system-design/index.html';
+  const html = read(file);
+  const before = textOf(parseHTML(html).querySelector('main'));
+  const { document, calls } = runMain(html, { now: NOW });
+  await settle();
+  assert.deepEqual(calls, [], 'main.js fetches nothing here');
+  assert.equal(textOf(document.querySelector('main')), before, 'and leaves the content as written');
+
+  assert.equal(textOf(document.querySelector('h1')), 'System design');
+  const toc = document.querySelectorAll('.article__toc a');
+  assert.deepEqual(toc.map(textOf), ['Proximity', 'Cookery', 'Corpus', 'ThirteenF']);
+  for (const link of toc) {
+    const part = document.getElementById(link.hash.slice(1));
+    assert.equal(textOf(part?.querySelector('h2')), textOf(link), `${link.hash} leads to its part`);
+    const figure = part.querySelector('figure.flow-figure');
+    assert.ok(figure, `${link.hash} has a diagram`);
+    const boxes = figure.querySelectorAll('ol.flow > li.flow__step');
+    assert.ok(boxes.length >= 3, `${link.hash}: the diagram has its boxes, in a list a screen reader reads in order`);
+    assert.ok(figure.querySelector('ol.flow').getAttribute('aria-label'), `${link.hash}: the list is named`);
+    const edit = figure.querySelector('a[data-drawio]');
+    assert.equal(edit.target, '_blank');
+    assert.match(edit.rel, /noopener/);
+    const xml = xmlFromLink(edit.href);
+    assert.ok(xml, `${link.hash}: the draw.io link carries a diagram`);
+    assert.deepEqual(stepsFromXml(xml).map((s) => s.label), boxes.map((li) => textOf(li.querySelector('.flow__label'))),
+      `${link.hash}: draw.io opens the same boxes as the page`);
+  }
+  // Private products: nothing on the page links to their code or apps, and the only links off the site are draw.io,
+  // the intro call, GoatCounter's privacy note and this site's own repo.
+  const offSite = document.querySelectorAll('main a[href^="http"], footer a[href^="http"]').map((a) => new URL(a.href).hostname);
+  assert.deepEqual([...new Set(offSite)].sort(), ['app.diagrams.net', 'cal.com', 'github.com', 'www.goatcounter.com']);
+  for (const a of document.querySelectorAll('a[href^="http"]').filter((a) => new URL(a.href).hostname === 'github.com')) {
+    assert.match(a.href, /\/ShayanZafar\/ShayanZafar\.Github\.io$/, 'the only GitHub link is this site\'s public repo');
+  }
+
+  assert.equal(target(file, document.querySelector('.article__back').href), 'index.html', 'it links back home');
+  assert.ok(page('index.html').querySelectorAll('a[href]').some((a) => target('index.html', a.href) === file), 'the home page links to it');
+});
+
+test('site search on the real pages suggests sections from every page, each linking to a section that exists', async () => {
+  const pages = { '/': 'index.html', '/how-i-work/': 'how-i-work/index.html', '/system-design/': 'system-design/index.html' };
   const routes = Object.fromEntries(Object.entries(pages).map(([path, file]) => [path, read(file)]));
   for (const [path, file] of Object.entries(pages)) {
     const { document, window, calls } = runMain(read(file), { now: NOW, location: { pathname: path }, routes });
@@ -131,7 +172,7 @@ test('site search on the real pages suggests sections from both pages, each link
 
     toggle.click();
     const found = new Set();
-    for (const query of ['hiring', 'kafka', 'phases', 'webvtt', 'guardrails']) {
+    for (const query of ['hiring', 'kafka', 'phases', 'webvtt', 'guardrails', 'postgis']) {
       input.value = query;
       input.dispatchEvent({ type: 'input' });
       await settle();
@@ -139,7 +180,7 @@ test('site search on the real pages suggests sections from both pages, each link
       assert.ok(options.length > 0, `${file}: "${query}" has suggestions`);
       for (const option of options) found.add(textOf(option.querySelector('.site-search__where')).split(' › ')[0]);
     }
-    assert.deepEqual([...found].sort(), ['Home', 'How I work'], `${file}: suggestions come from both pages`);
+    assert.deepEqual([...found].sort(), ['Home', 'How I work', 'System design'], `${file}: suggestions come from every page`);
     assert.ok(!window.location.assigned);
 
     // Each suggestion for "hiring" goes to a section with that id on its page.
@@ -196,7 +237,7 @@ test("the print layout of the home page keeps the résumé's name, headings, dat
   assert.equal(readFileSync(join(ROOT, 'assets/Shayan_Zafar_Ahmad_Resume.pdf')).subarray(0, 5).toString(), '%PDF-');
 });
 
-test('the résumé viewer shows every page of the PDF as an SVG on a white sheet, and offers the PDF and each SVG', () => {
+test('the résumé viewer shows every page of the PDF as an SVG on a white sheet, and offers only the PDF to download', () => {
   const viewer = page('resume/index.html');
   const pdf = readFileSync(join(ROOT, 'assets/Shayan_Zafar_Ahmad_Resume.pdf')).toString('latin1');
   const pdfPages = (pdf.match(/\/Type\s*\/Page(?![a-z])/g) || []).length;
@@ -211,12 +252,12 @@ test('the résumé viewer shows every page of the PDF as an SVG on a white sheet
     const svg = read(file);
     assert.match(svg, /<svg role="img"[^>]*viewBox="0 0 612 792"/, `${file} is a letter page, like the PDF`);
     assert.ok(svg.indexOf('fill="#ffffff"') < svg.indexOf('<defs>'), `${file} draws on a white sheet, readable in dark mode`);
-    assert.ok(links.some((a) => a.href === img.src && a.hasAttribute('download') && a.getAttribute('data-goatcounter-click') === 'resume-svg'),
-      `page ${i + 1} downloads as SVG, counted`);
     assert.ok(links.some((a) => a.href === img.src && a.target === '_blank' && /noopener/.test(a.rel)), `page ${i + 1} opens on its own to zoom`);
   });
   const pdfLink = links.find((a) => target('resume/index.html', a.href) === 'assets/Shayan_Zafar_Ahmad_Resume.pdf');
-  assert.ok(pdfLink?.hasAttribute('download'), 'the viewer downloads the PDF too');
+  assert.ok(pdfLink?.hasAttribute('download'), 'the viewer downloads the PDF');
+  assert.deepEqual(links.filter((a) => a.hasAttribute('download')).map((a) => target('resume/index.html', a.href)),
+    ['assets/Shayan_Zafar_Ahmad_Resume.pdf'], 'the PDF is the only download; the SVG pages are for reading');
 
   // The home page and How I work lead to the viewer.
   for (const file of ['index.html', 'how-i-work/index.html']) {
@@ -250,9 +291,9 @@ test('every intro-call, email and LinkedIn link on the public pages goes to one 
     const counted = found.filter(({ a }) => a.getAttribute('data-goatcounter-click') === event);
     assert.ok(counted.length >= 2, `${name}: counted links on the pages`);
   }
-  // "Request an intro call" is in three places: the hero, the contact panel and How I work.
+  // "Request an intro call" is in four places: the hero, the contact panel, How I work and System design.
   const calls = links.filter(({ a }) => a.href === CAL);
-  assert.deepEqual(calls.map(({ file }) => file), ['index.html', 'index.html', 'how-i-work/index.html']);
+  assert.deepEqual(calls.map(({ file }) => file), ['index.html', 'index.html', 'how-i-work/index.html', 'system-design/index.html']);
   for (const { a } of calls) assert.match(textOf(a), /Request an intro call/);
   const home = page('index.html');
   assert.ok(home.querySelector('.hero').querySelectorAll('a').some((a) => a.href === CAL), 'the hero has the intro call');

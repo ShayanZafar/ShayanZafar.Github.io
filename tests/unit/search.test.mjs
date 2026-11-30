@@ -190,7 +190,7 @@ test('the other pages are fetched once, when search first opens, and a page that
   assert.equal(suggestions(document).length, 2);
   await type(document, 'interviews');
   assert.equal(suggestions(document).length, 0);
-  assert.deepEqual(calls, ['/how-i-work/']);
+  assert.deepEqual(calls, ['/how-i-work/', '/system-design/']);
 
   // On How I work, its own sections come first and the home page is fetched.
   const other = runMain(HOW_I_WORK.replace('<main', `${SEARCH}<main`), {
@@ -202,5 +202,5 @@ test('the other pages are fetched once, when search first opens, and a page that
     { title: 'Interviews should look like the job', where: 'How I work › As a manager' },
     { title: 'Engineering Manager', where: 'Home › Career' },
   ]);
-  assert.deepEqual(other.calls, ['/']);
+  assert.deepEqual(other.calls, ['/', '/system-design/']);
 });

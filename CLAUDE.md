@@ -11,7 +11,7 @@ documentation, read when needed.
 
 ## Where things are
 
-- `index.html`: all the home page's content. `how-i-work/index.html`: the long-form page. `404.html`.
+- `index.html`: all the home page's content. `how-i-work/` and `system-design/`: the long-form pages. `404.html`.
 - `admin/index.html`: an unlisted page for the owner (GoatCounter dashboard link, the switch that stops
   counting their own visits).
 - `assets/css/styles.css`: every style, including dark mode and the print layout the résumé PDF is made from.
