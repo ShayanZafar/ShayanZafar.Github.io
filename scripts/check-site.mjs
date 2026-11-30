@@ -129,7 +129,22 @@ const html = (rel) => {
   return htmlCache.get(rel);
 };
 
-const stripComments = (s) => s.replace(/<!--[\s\S]*?-->/g, '');
+/** Removes HTML comments the way a browser reads them: one pass, a comment ends at the first `-->` or `--!>`,
+ * and an unclosed one runs to the end of the file. Scanned by index rather than a regex replace. */
+const stripComments = (s) => {
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const start = s.indexOf('<!--', i);
+    if (start === -1) return out + s.slice(i);
+    out += s.slice(i, start);
+    const close = /--!?>/g;
+    close.lastIndex = start + 4;
+    const end = close.exec(s);
+    if (!end) return out;
+    i = end.index + end[0].length;
+  }
+};
 const idsIn = (s) => [...stripComments(s).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 const attrs = (s, name) => [...stripComments(s).matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((m) => m[1]);
 const tags = (s, name) => stripComments(s).match(new RegExp(`<${name}\\b[^>]*>`, 'gi')) || [];
@@ -137,9 +152,9 @@ const tags = (s, name) => stripComments(s).match(new RegExp(`<${name}\\b[^>]*>`,
 /** The visible copy of a page: text content plus user-facing attributes, without code or markup. */
 const visibleText = (s) => {
   const withoutCode = stripComments(s)
-    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ');
+    .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' ')
+    .replace(/<svg\b[\s\S]*?<\/svg\b[^>]*>/gi, ' ');
   const userAttrs = [...withoutCode.matchAll(/\s(?:alt|aria-label|title|content)="([^"]*)"/g)].map((m) => m[1]);
   const text = withoutCode.replace(/<[^>]+>/g, ' ');
   return `${text} ${userAttrs.join(' ')}`.replace(/&amp;/g, '&').replace(/&[a-z]+;|&#\d+;/g, ' ').replace(/\s+/g, ' ');
