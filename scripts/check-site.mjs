@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { instructionReport } from './instruction-files.mjs';
+import { agentReport, instructionReport } from './instruction-files.mjs';
 import { PAGE as DIAGRAM_PAGE, diagramProblems } from './drawio.mjs';
 
 const argv = process.argv.slice(2);
@@ -52,6 +52,11 @@ const BANNED_PHRASES = ['boring', 'heroics', 'day job', 'on the side', 'tour of 
 const JOB_SEARCH_PHRASES = ['open to work', 'open to remote', 'open to roles', 'open to new', 'open to opportunities',
   'open to hybrid', 'looking for a new', 'job search', 'available for hire', 'actively looking'];
 const jobSearchHit = (s) => JOB_SEARCH_PHRASES.find((phrase) => new RegExp(`\\b${phrase.replace(/ /g, '\\s+')}\\b`, 'i').test(s));
+
+// The owner's rules on figures (.claude/rules/profile-content.md): no counts of pull requests, commits, lines of
+// code or stars; and the peak team size is stated once, in the MitraTech highlights, across all public text.
+const VANITY_METRIC = /\b\d[\d,]*\+?\s+(?:merged\s+)?(?:pull\s+requests|PRs|commits|lines\s+of\s+code|GitHub\s+stars|stars)\b/i;
+const PEAK_TEAM = /\b12\s+engineers\b/gi;
 
 // Privacy rules: the phone number and street address stay off the public site.
 const PRIVACY_PATTERNS = [
@@ -123,6 +128,9 @@ const CLAUDE_MD = 'CLAUDE.md';
 const CLAUDE_MD_MAX_WORDS = 600;
 const RULES_DIR = '.claude/rules';
 const RULE_MAX_WORDS = 500; // each rules file, not counting its frontmatter
+// The subagents in .claude/agents/ (reviewers the site-audit skill runs), each with a name, a description and a budget.
+const AGENTS_DIR = '.claude/agents';
+const AGENT_MAX_WORDS = 500;
 
 const IN_ACTIONS = process.env.GITHUB_ACTIONS === 'true';
 const problems = [];
@@ -186,6 +194,7 @@ const resolveLocal = (page, href) => {
 
 function checkPages() {
   const versions = new Set();
+  const peakTeam = []; // each public page (or llms.txt) where the peak team size appears
   const eventTitles = new Map(); // click-event name -> title, across pages
 
   for (const page of PAGES) {
@@ -278,7 +287,17 @@ function checkPages() {
     }
     const jobSearch = jobSearchHit(s);
     if (jobSearch) error(page, `says publicly that the owner is looking for work ("${jobSearch}"); the job search is private`);
+    const vanity = s.match(VANITY_METRIC);
+    if (vanity) error(page, `vanity metric "${vanity[0]}": no counts of pull requests, commits, lines of code or stars`);
+    peakTeam.push(...[...s.matchAll(PEAK_TEAM)].map(() => page));
   }
+  if (exists(LLMS_TXT)) {
+    const llms = read(LLMS_TXT);
+    const vanity = llms.match(VANITY_METRIC);
+    if (vanity) error(LLMS_TXT, `vanity metric "${vanity[0]}": no counts of pull requests, commits, lines of code or stars`);
+    peakTeam.push(...[...llms.matchAll(PEAK_TEAM)].map(() => LLMS_TXT));
+  }
+  if (peakTeam.length > 1) error(peakTeam[1], `"12 engineers" appears ${peakTeam.length} times (${peakTeam.join(', ')}); state the peak team size once, in the MitraTech highlights`);
 
   if (versions.size > 1) error('index.html', `asset versions differ between pages (${[...versions].join(', ')}); bump them together`);
 }
@@ -549,7 +568,7 @@ function repoFiles() {
   }
 }
 
-/** CLAUDE.md's word budget, and every .claude/rules/ file's paths and size. Returns the summary line. */
+/** CLAUDE.md's word budget, every .claude/rules/ file's paths and size, and every .claude/agents/ file's name and size. Returns the summary line. */
 function checkInstructionFiles() {
   const { files, git } = repoFiles();
   const ruleFiles = exists(RULES_DIR) ? walk(RULES_DIR).filter((file) => file.endsWith('.md')) : [];
@@ -563,8 +582,14 @@ function checkInstructionFiles() {
     limits: { claudeMd: CLAUDE_MD_MAX_WORDS, rule: RULE_MAX_WORDS },
   });
   for (const { file, message } of found) error(file, message);
+  const agentFiles = exists(AGENTS_DIR) ? walk(AGENTS_DIR).filter((file) => file.endsWith('.md')) : [];
+  for (const file of agentFiles) {
+    if (git && !files.includes(file)) error(file, 'is ignored by git, so it never reaches the repo: un-ignore .claude/agents/ in .gitignore');
+  }
+  const { problems: agentProblems } = agentReport({ agents: agentFiles.map((file) => ({ file, text: read(file) })), limit: AGENT_MAX_WORDS });
+  for (const { file, message } of agentProblems) error(file, message);
   const rules = ruleFiles.length ? `, largest ${Math.max(...ruleWords)} of ${RULE_MAX_WORDS} words` : '';
-  return `Instructions for Claude: ${CLAUDE_MD} ${claudeMdWords} of ${CLAUDE_MD_MAX_WORDS} words; ${ruleFiles.length} rules file(s) in ${RULES_DIR}/${rules}`;
+  return `Instructions for Claude: ${CLAUDE_MD} ${claudeMdWords} of ${CLAUDE_MD_MAX_WORDS} words; ${ruleFiles.length} rules file(s) in ${RULES_DIR}/${rules}; ${agentFiles.length} agent(s) in ${AGENTS_DIR}/`;
 }
 
 async function checkExternalLinks() {
