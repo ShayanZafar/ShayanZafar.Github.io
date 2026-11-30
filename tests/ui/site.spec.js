@@ -102,6 +102,17 @@ test('the résumé button opens the viewer, which downloads the PDF, and the pri
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download PDF' }).click()]);
   expect(download.suggestedFilename()).toBe('Shayan_Zafar_Ahmad_Resume.pdf');
 
+  // The hero's Résumé button sits beside "Request an intro call", on one row on a phone too, and opens the viewer.
+  await page.goto('/');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const hero = page.locator('.hero__actions');
+  const call = hero.getByRole('link', { name: /Request an intro call/ });
+  const resume = hero.getByRole('link', { name: 'Résumé' });
+  expect(Math.abs((await call.boundingBox()).y - (await resume.boundingBox()).y)).toBeLessThan(4);
+  await resume.click();
+  await expect(page).toHaveURL(/\/resume\/$/);
+  await page.setViewportSize({ width: 1280, height: 800 });
+
   await page.goto('/');
 
   await page.emulateMedia({ media: 'print' });

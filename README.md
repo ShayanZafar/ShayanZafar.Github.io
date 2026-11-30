@@ -110,7 +110,8 @@ motion); on another page the highlight follows through `sessionStorage`. It uses
   `data-search-skip` (the commit and repo lists filled in from GitHub), and the "(opens in new tab)" notes.
 - A new page with content goes in `SEARCH_PAGES` in `main.js` and needs the header's search markup (copy it from
   `index.html`); the checks fail otherwise.
-- **Résumé** in every page's header opens `/resume/`, which has the one "Download PDF" link. On phones it and the
+- **Résumé** in every page's header, and beside "Request an intro call" in the home page's hero, opens `/resume/`,
+  which has the one "Download PDF" link. On phones it and the
   Search button show only their icons, and the name beside the logo is hidden below 496px wide so the header stays
   on one line.
 - Below 832px wide the section links (About, How I lead, Career, Projects, Systems) move to a second row of the

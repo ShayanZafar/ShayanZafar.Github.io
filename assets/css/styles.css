@@ -468,7 +468,7 @@ svg {
   }
 }
 
-/* The one résumé link: a button in every header that opens /resume/, where the PDF downloads. Like search, it shows
+/* The résumé button in every header (the home page's hero has a second one) opens /resume/, where the PDF downloads. Like search, it shows
    only its icon on phones, with its name kept for screen readers; it sits at the right when there's no search button. */
 .site-header__resume {
   padding-inline: 0.625rem;
