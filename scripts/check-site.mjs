@@ -129,15 +129,21 @@ const html = (rel) => {
   return htmlCache.get(rel);
 };
 
-/** Removes HTML comments, repeating until none are left so a removal can't join pieces into a new comment.
- * An HTML comment also ends at `--!>`, and an unclosed one runs to the end of the file. */
+/** Removes HTML comments the way a browser reads them: one pass, a comment ends at the first `-->` or `--!>`,
+ * and an unclosed one runs to the end of the file. Scanned by index rather than a regex replace. */
 const stripComments = (s) => {
-  let before;
-  do {
-    before = s;
-    s = s.replace(/<!--[\s\S]*?--!?>/g, '').replace(/<!--[\s\S]*$/, '');
-  } while (s !== before);
-  return s;
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const start = s.indexOf('<!--', i);
+    if (start === -1) return out + s.slice(i);
+    out += s.slice(i, start);
+    const close = /--!?>/g;
+    close.lastIndex = start + 4;
+    const end = close.exec(s);
+    if (!end) return out;
+    i = end.index + end[0].length;
+  }
 };
 const idsIn = (s) => [...stripComments(s).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 const attrs = (s, name) => [...stripComments(s).matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((m) => m[1]);
