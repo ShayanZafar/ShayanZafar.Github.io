@@ -1238,7 +1238,14 @@ svg {
 
 /* The project card's figures: the hero's stat grid, tighter */
 .stats--project {
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 1.5rem;
+}
+
+@media (min-width: 36rem) {
+  .stats--project {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .stats--project .stat__value {

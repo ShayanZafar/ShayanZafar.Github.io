@@ -81,8 +81,7 @@ up within a day of your first push to it (the site redeploys daily), or sooner w
 - Forks and archived repos are never shown. Neither is anything in `data-gh-exclude` (this site,
   ThirteenF, and CImg, which is a copy of an open-source library).
 - The product repos (ThirteenF, and Corpus, Cookery and Proximity in their own organizations) are private, so
-  their cards are descriptions written by hand in `index.html`, with no links to the code or the apps: refresh the figures on the AI-native SDLC card (products, merged
-  pull requests, agents) when they change. Only a public repo can feed `data-gh-commits`; a private one makes the
+  their cards are descriptions written by hand in `index.html`, with no links to the code or the apps: refresh the figures on the AI-native SDLC card (products, agents) when they change. Only a public repo can feed `data-gh-commits`; a private one makes the
   deploy's snapshot step fail.
 - A repo appears if it was pushed to in the last 12 months (`data-gh-days`), up to six (`data-gh-max`).
 - Add the GitHub topic `portfolio` to show an older repo, or `hide-from-site` to keep one off. Topics are under
