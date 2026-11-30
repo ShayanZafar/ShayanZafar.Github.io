@@ -1,7 +1,7 @@
 // A small stand-in for the browser's DOM, so the unit and integration tests can run the site's scripts with Node
 // alone (no packages). It parses the site's own well-formed HTML and supports what the scripts use: selectors made of
 // tags, ids, classes and attributes with descendant and child combinators, dataset, classList, textContent,
-// closest, contains, append and replaceChildren, a few reflected properties, an input's value, focus (as
+// closest, contains, append and replaceChildren, a few reflected properties, an input's value and select(), focus (as
 // document.activeElement), and events that bubble up to the document. Test tooling only: never
 // deployed (the Site workflow leaves tests/ out).
 
@@ -123,7 +123,10 @@ class Element {
 
   /** An input's value: what was typed, else its value attribute. */
   get value() { return this._value ?? this.getAttribute('value') ?? ''; }
-  set value(v) { this._value = String(v); }
+  set value(v) { this._value = String(v); this.selectionStart = this.selectionEnd = this._value.length; }
+
+  /** Selects an input's whole value, as the browser does. */
+  select() { this.selectionStart = 0; this.selectionEnd = this.value.length; }
 
   focus() {
     const previous = this.ownerDocument.activeElement;

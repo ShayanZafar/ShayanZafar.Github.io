@@ -92,7 +92,8 @@ The section stays hidden while no repo qualifies. The project card's "In active 
 
 **Site search:** the **Search** button in the header (or the `/` key) opens a field that suggests matching sections
 from both pages as you type. Up and down arrows move through the suggestions, Enter or a click goes to one, and
-Escape closes the list and then the search. It follows the WAI-ARIA combobox pattern. There's no server: the first
+Escape closes the list and then the search. Opened again, it shows the last search with the text selected, so typing
+starts a new one. It follows the WAI-ARIA combobox pattern. There's no server: the first
 time search opens, `main.js` builds an index in the browser from the page itself and fetches the other page once.
 
 - An entry is any element in `<main>` with an `id` and an `h1`–`h3` of its own (a section, a role, a principle, a
@@ -104,7 +105,9 @@ time search opens, `main.js` builds an index in the browser from the page itself
 - A new page with content goes in `SEARCH_PAGES` in `main.js` and needs the header's search markup (copy it from
   `index.html`); the checks fail otherwise.
 - On phones the button shows only its icon, and the name beside the logo is hidden below 432px wide so the header
-  stays on one line.
+  stays on one line. Pages without search (the résumé viewer) keep the name.
+- Below 832px wide the section links (About, How I lead, Career, Projects) move to a second row of the header, which
+  scrolls sideways if they don't fit.
 
 **Search engines and AI assistants:** what they read besides the visible text is in four places. Keep them in step
 with the page when your title, employer or location changes:

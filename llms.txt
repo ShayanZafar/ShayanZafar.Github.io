@@ -2,7 +2,7 @@
 
 > Senior Software Engineering Manager in Richmond Hill, Ontario, Canada. Open to remote roles in Canada, the United States and Europe, and to hybrid or on-site roles across the Greater Toronto Area (Toronto, Markham, Vaughan, Mississauga, Brampton, Oakville, Burlington, Pickering, Ajax, Whitby and Oshawa).
 
-I've built software since 2012 and led engineering teams since 2019, in healthcare, sports betting, retail and HR software. At MitraTech I lead two distributed teams (12 engineers across India, the US and Mexico), where I rebuilt the SDLC and led the engineering-wide move to AI-assisted development. Before that I managed a sportsbook API team at DraftKings that moved a betting monolith to event-driven Kafka microservices, and led teams at Staples Canada, LifeWorks (now TELUS Health) and Ontario Health. I'm hands-on in C#, .NET, T-SQL and TypeScript on Azure, and I build my own products with Claude Code.
+I've built software since 2012 and led engineering teams since 2019, in healthcare, sports betting, retail and HR software. At MitraTech I lead two distributed teams across India, the US and Mexico, where I rebuilt the SDLC and led the engineering-wide move to AI-assisted development. Before that I managed a sportsbook API team at DraftKings that moved a betting monolith to event-driven Kafka microservices, and led teams at Staples Canada, LifeWorks (now TELUS Health) and Ontario Health. I'm hands-on in C#, .NET, T-SQL and TypeScript on Azure, and I build my own products with Claude Code.
 
 ## Pages
 

@@ -47,6 +47,15 @@ test('the home page shows about and Now, how I lead, career and projects', async
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(page.locator('#career')).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+  // On a phone the section links sit in a second row of the header, and a section's heading lands below the header.
+  await nav.getByRole('link', { name: 'Career', exact: true }).click();
+  await expect(page).toHaveURL(/#career$/);
+  await expect.poll(async () => {
+    const header = await page.locator('#site-header').boundingBox();
+    const heading = await page.locator('#career h2').boundingBox();
+    return heading.y >= header.y + header.height && heading.y < 400;
+  }).toBe(true);
 });
 
 test("the project cards show the snapshot, then GitHub's API when the snapshot is stale", async ({ page, site }) => {
@@ -122,6 +131,9 @@ test('the résumé viewer shows both pages, fits a phone in light and dark, and 
   const sheet = () => pages.first().evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.emulateMedia({ colorScheme: 'dark' });
   expect(await sheet()).toBe('rgb(255, 255, 255)');
+  // With no search button in its header, the name beside the logo still fits on a 390px phone.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.locator('.brand__name')).toBeVisible();
   await page.setViewportSize({ width: 375, height: 800 });
   const box = await pages.first().boundingBox();
   expect(box.width).toBeGreaterThan(300);
@@ -256,6 +268,7 @@ test('site search suggests sections from every page as you type, and goes to the
     await page.emulateMedia({ colorScheme });
     if (await box.isHidden()) await button.click();
     await box.fill('lead');
+    await expect(page.locator('.brand__name')).toBeHidden(); // the search button takes its place below 27rem
     await expect(list).toBeVisible();
     await expect(list.getByRole('option').first()).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);

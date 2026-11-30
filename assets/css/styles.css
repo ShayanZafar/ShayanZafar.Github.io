@@ -383,6 +383,38 @@ svg {
   }
 }
 
+/* On phones and tablets the section links get a second row in the header, scrolling sideways if they don't fit. */
+@media (max-width: 51.99rem) {
+  :root {
+    --header-h: 6.5rem;
+  }
+
+  .site-header__inner {
+    flex-wrap: wrap;
+    align-content: space-between;
+    row-gap: 0;
+    padding-block: 0.875rem 0.25rem;
+  }
+
+  .site-nav {
+    display: block;
+    order: 1;
+    flex: 0 0 calc(100% + 1.5rem);
+    margin-inline: -0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-nav a {
+    padding-block: 0.5rem;
+    white-space: nowrap;
+  }
+}
+
 /* Site search: the button in the header opens a panel under it with the combobox (main.js). */
 
 .visually-hidden {
@@ -434,9 +466,9 @@ svg {
   }
 }
 
-/* With the search button there, the name beside the logo fits on one line from 27rem. */
+/* With the search button there, the name beside the logo fits on one line from 27rem. Pages without search keep it. */
 @media (max-width: 26.99rem) {
-  .js .brand__name {
+  .js .site-header__inner:has([data-search-toggle]) .brand__name {
     display: none;
   }
 }
