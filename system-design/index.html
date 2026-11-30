@@ -139,12 +139,12 @@
             <li class="flow__step"><span class="flow__label">Public sources</span> <span class="flow__note">City and library open data, ticketing, venue calendars</span></li>
             <li class="flow__step"><span class="flow__label">Ingest job</span> <span class="flow__note">17 adapters, every six hours</span></li>
             <li class="flow__step"><span class="flow__label">Postgres + PostGIS</span> <span class="flow__note">One event model, past events cleared nightly</span></li>
-            <li class="flow__step"><span class="flow__label">Map API</span> <span class="flow__note">Read-only, with a snapshot if the database is down</span></li>
+            <li class="flow__step"><span class="flow__label">Map API</span> <span class="flow__note">One read-only route on Vercel, with a snapshot if the database is down</span></li>
             <li class="flow__step"><span class="flow__label">Map in the browser</span> <span class="flow__note">Your location stays on the device</span></li>
           </ol>
           <figcaption class="flow-figure__caption">
             How data reaches the map.
-            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZfNbtswDICfhscBsuQl7XF2m6KHYsVy2pG2GVurLBmynJ89%2FSBbTly0XQ0Ma1AkJ5MUGYrkJ1sg0nq%2FkYpA3IJIC4mlxRo4kwWIG%2BC8sWYva%2BkOwDlwprGmwfA4NfTO9f7OYlM9mIIUcFbaMUY0%2BHrFWv4O%2FhEbtA2WQcOOkawxboyZklKTfAav1RvWaIxpSbs5Dm3IYouqC2kAXygHIsmAL0r%2F8NhlSubAWWs6m1M7LgC%2BOq45OtlRk%2FalYagL4EzJzKL1smlIA2cFOgSeAmdO5k%2FkpC4HcUu6I%2BAsR0W6QNsO%2BbXuoEJ%2B1nS6IJ9%2FBCLZVdLRusHcW3cWGxBJ5WoVzGjzUPKIg0g2UqnUKGP7UGLT%2F0AkrbPmiSaWa0SGV97DaDfRR1%2BjZZQF%2FRhZ9AXoy0jW0f7NXkTTWSFTk%2BtrEhxCq9hhEOMg7mThquC%2FDLqKZFmFoFfxoMN2kMtj4FPfga9C698Yg%2Bj9MbjXJbUOOPtlsnkjEC19WgU2jnwffXtpS%2F2WW7n32zDdRTU4Pl%2BHKXpRZypKWgfRWFeZ0mhUtydtcuoEe1510sU3a80OxE2mTP40qFZSjQte1HuRLaMlHuvo%2F%2FvvVRyPm%2BfnlENbkpsO7ctqW1Lo5PZ5%2FH%2Big884JE3rSusPRwY8Ac684u5%2BPY%2BU75oGOLQHrB7eIGlflh653uJj54rQkj9StZ8PdbgceuLFGenhn5ue6BV6%2BEfRI96n5wEb4Ozb4%2F08XH4QFl%2BM9tOf9hPgKp%2Bk37XGpq2MZ0Zu%2FI4rCl8bGbb%2BUXqKCrPTlwPO4uqM4IjPDQ5%2FBRzxUeDEc8GR%2BjjqmTW7luw8jn6azvqvc5Ojk0b3fcKDJ8ScIha0lTldDi7X7Iy4xJ8bF%2FEKLvH%2FwQX46nRN7m2T2%2FeoHO%2Fzp0Xhrv8H" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a>
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZhRb9owEMc%2FzT1OcmwG7WOhpepDtUpIk%2FZ4SY7Eq2NHtkNgn35y4kCqlpVpWlEFT%2FGd77j8734mAcSi2q6lIhB3IBa5xMJiBZzJHMQtcF5bs5WV9DvgHDjTWFHveBo7uuBqe2%2BxLh9NTgo4K%2ByQI%2Bljg2Elf8X4hPXWGotoYftM1hg%2F5FyQUqN6%2BqjlEW8y5LSk%2FSkBLlaxQdXEMoBPlQcxT4FPi3Dx1KRKZsCZM43NyA0bgC%2F3e%2FZBdrAsOmkY6hw4UzK1aMPa1KSBsxw9Al8AZ15mz%2BSlLvrlhnRDwFmGinSO1vX1Ob9TsT5rGp1TqD8BMW9L6WlVYxa8rcUaxLz0lYputFmUPOEg5mup1MIoY7tUYt19QMydt%2BaZRp5rRIZXIcJoP7InX5NZkkb7kFl0AnQykvW0PdqLZDwrZCrynSYxILaK7frlJC5bmfsyxs%2BirSRZlDHp1aS3oevXxT7xoe%2FAl7H1R8YgeX8MHnRBzgNnP0162ggks1BWjrWn0MfQXtpQd8tObsNtmOaiGjw5X4cpeaUz5QWt4tJYX5rCaFR3B%2Bv80An2UnXS%2BY21pgVxmyqTPfempVTDhld6T9NZMsO9juG7%2F6zicNy8PKc82oL8eGhfq21JoZebl%2Fn%2FiQ5%2BwiFpnC9sOBwZ8DlwFgz3D6vTSPmmqYdDB8Cq%2Fhdk0cnSIdd5Qu5MEVoKR6oO86F2l0PPZHpGevjnpid5gx7%2BUfSI9%2Bl5xBo4u3l6%2BBtcLGH%2BxWjVVW0aH2wmPFx8J5sNALXSl%2BEGgiIaa1eawJNcBzVKik8iKbpwKQNhuWn15UA1vTojVOJzQ8XfgEp8FFSTU6GSej%2FqqTWtI3saYz9MY8OTu8nQyw4r53HnBsYiPLSRGV0OLtfsjLhMPjcu4g1cJv8HF%2BDLwyt05xu9mQ%2FG4V3%2FsCn%2BD%2FAb" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a>
           </figcaption>
         </figure>
 
@@ -153,8 +153,9 @@
           <p>
             One scheduled job is the only part that talks to the outside sources. Every six hours it runs 17 adapters,
             turns each source’s records into one shared event model, removes duplicates and writes to Postgres with
-            PostGIS. The web app (Next.js on Vercel) asks the database for what’s inside the map’s current box, using a
-            read-only key, and draws it with MapLibre. A database job deletes past events each night.
+            PostGIS. The web app (Next.js on Vercel) has one read-only API route: it asks Postgres for what’s inside the
+            map’s current box, with a key that row-level security limits to reading, and the edge caches each answer for
+            five minutes. The browser draws it with MapLibre. A database job deletes past events each night.
           </p>
         </div>
 
@@ -165,7 +166,7 @@
             <li>No source gets code until its terms have been read. I left out Meetup, whose terms forbid reuse, and paused three venue calendars until each one gives permission. Some events are missing as a result, which I’d rather have than a takedown.</li>
             <li>A series posted as one record per date should be one pin, so duplicates are matched on the kind of event, a normalised title and a small grid square, not on title and date.</li>
             <li>Your location never leaves the browser. The server only sees the map box.</li>
-            <li>I kept accessibility, best practices and SEO scores at 100 and accepted a mobile performance score near 50, because the WebGL map dominates the phone’s main thread. Zooming in and short pans are answered from the last result, with no new request.</li>
+            <li>I kept accessibility, best practices and SEO scores at 100 and accepted a mobile performance score near 50, because the WebGL map dominates the phone’s main thread. Zooming in and short pans are answered from the last result for up to five minutes, unless that result hit the pin cap, which could hide pins a smaller view should show, so it asks again.</li>
             <li>With 1,000 pins, downtown used to crowd out everything else, so the cap is now shared across an 8 by 8 grid over the view.</li>
           </ul>
         </div>
@@ -173,10 +174,13 @@
         <div class="trait" id="proximity-running">
           <h3 class="trait__title">Keeping it running</h3>
           <p>
-            If the database can’t be reached, the app answers from a snapshot bundled with the build. The health check
+            If the database can’t be reached, the same route answers from a snapshot bundled with the build, filtered by
+            time like the database, so past events don’t reappear. The health check
             fails when the newest run is more than 13 hours old or a source returns nothing, and a daily check opens a
-            GitHub issue when it does. If GitHub’s scheduler stops, a daily run on Vercel picks up each source. Items
-            expire per source, so one failed adapter can’t remove another’s events. I deploy to production by hand.
+            GitHub issue when it does. If GitHub’s scheduler stops, a daily run on Vercel picks up each source. Every
+            write is an upsert, so if both runs overlap they write the same rows twice and nothing breaks. An item expires
+            19 hours after its source’s last good run stopped listing it, and a source that fails or returns nothing
+            counts as failed, so one broken adapter can’t remove its own or another’s events. I deploy to production by hand.
           </p>
           <p class="trait__proof"><span class="principle__label">Agents</span>
             One agent reads a proposed source’s terms and robots file and returns a verdict before any adapter exists;
@@ -211,12 +215,14 @@
         <div class="trait" id="cookery-built">
           <h3 class="trait__title">How it’s built</h3>
           <p>
-            A React app with no server of its own for accounts. Recipes come from licensed sources, and the build keeps
-            only those that carry their credit, licence and link. The build also splits them into a small index the page
-            reads at once and 32 files it reads one at a time when a recipe is opened. Accounts and saved plans are in
-            Supabase Postgres, where row-level security decides what each person can read. Three small serverless
-            functions hold the API keys: a recipe search proxy, plain-English questions answered by Claude Haiku, and a
-            function that writes a recipe when Cookery has none for what was asked.
+            A React app with no server of its own for accounts. The recipe catalogue is files in the repository, imported
+            from licensed sources, and the build keeps only recipes that carry their credit, licence and link. It splits
+            them into a small index the page reads at once and 32 files it reads one at a time when a recipe is opened.
+            The same files are loaded into Supabase Postgres for members’ searches, next to accounts and saved plans,
+            and row-level security decides what each person can read. Three small serverless
+            functions hold the API keys: a read-only proxy to an outside recipe search, limited to four kinds of lookup,
+            whose results are shown live with their credit and not stored; plain-English questions answered by Claude
+            Haiku; and a function that writes a recipe when Cookery has none for what was asked.
           </p>
         </div>
 
@@ -224,9 +230,9 @@
           <h3 class="trait__title">Decisions and trade-offs</h3>
           <ul class="design-points">
             <li>Without an app server, the access rules live in SQL. That puts weight on migrations, so the same database tests run on Postgres compiled to WebAssembly in CI and against the real project inside a transaction that is rolled back.</li>
-            <li>Data reaches the database only through a quality gate. If one row fails its check, the whole load is refused. Adding data is slower; the catalogue is never half loaded.</li>
+            <li>Data reaches the database only through a quality gate. If one row fails its check, the whole load is refused. Adding data is slower; the database’s copy of the catalogue is never half loaded.</li>
             <li>Plain-English search is read against fixed lists first, with no model, and a 30-phrase benchmark sets the bar a model would have to beat. The model answers what the rules can’t, with a second provider as a fallback and a daily cap on questions.</li>
-            <li>A written recipe is kept only when it uses Cookery’s own foods and passes the same bar as an imported one. The page works out its nutrition from Cookery’s data rather than trusting the model’s numbers.</li>
+            <li>A written recipe is kept only when it uses Cookery’s own foods and passes the same bar as an imported one. The page works out its nutrition from Cookery’s data rather than trusting the model’s numbers, and a kept recipe goes to the one shelf all members share.</li>
             <li>An architecture review I asked for found five recipe lists merged at render time, each with its own loading flag, which is why counts were wrong until the files arrived. Earlier fixes had added build-time constants, a second way to count. I replaced them with one place that owns every recipe.</li>
           </ul>
         </div>
@@ -235,8 +241,8 @@
           <h3 class="trait__title">Keeping it running</h3>
           <p>
             Search runs on every keystroke over thousands of recipes on a phone, so each recipe’s words are normalised
-            once and kept, rankings are cached until the pot or month changes, and the results render a moment behind
-            the typing. Errors the page doesn’t catch are reported to the server log. The app has been members-only
+            once and kept, rankings are cached until the chosen ingredients or the month change, and the results render a moment behind
+            the typing. Errors the page doesn’t catch are sent to a serverless function’s log. The app has been members-only
             since November, and I approve each sign-up.
           </p>
           <p class="trait__proof"><span class="principle__label">Agents</span>
@@ -272,8 +278,9 @@
         <div class="trait" id="corpus-built">
           <h3 class="trait__title">How it’s built</h3>
           <p>
-            No server and no database. Each of the 610 pages is a typed data file. The build checks them, renders every
-            page to its own HTML file, and the browser loads a page’s full text only when it opens. It also builds into
+            No server and no database. Each of the 610 pages is a typed data file. The build checks them and renders every
+            page to its own HTML file for a direct visit; moving between pages in the app loads a page’s text only when it
+            opens. It also builds into
             a single HTML file that opens from disk. Readers start from a 3D body model.
           </p>
         </div>
@@ -283,7 +290,7 @@
           <ul class="design-points">
             <li>I tested the static approach against every item on the roadmap before committing to more content. It still holds, it costs nothing to host, and every content change is a reviewable pull request. The trade-off is a build that takes longer as pages grow.</li>
             <li>The checks act as the editor. A build fails if a citation points outside its page’s sources, a relation uses a verb outside the agreed vocabulary, or a page can’t be reached by clicking the body. Lists of known gaps are allowed to shrink, never grow.</li>
-            <li>The architecture review found that citations numbered by position could silently point at the wrong source after an edit. A check now compares each source list with the main branch. Page files stay pure data, so moving them to JSON or an editor later stays mechanical.</li>
+            <li>The architecture review found that citations numbered by position could silently point at the wrong source after an edit. A check now compares each source list with the main branch, and a script renumbers the markers after a list changes. Citing by key would be sturdier but longer to read and write, so it stays an option if the check proves a nuisance. Page files stay pure data, so moving them to JSON or an editor later stays mechanical.</li>
             <li>Food values and intake tables are pulled from USDA and NIH data by a monthly pull request, not typed by hand.</li>
           </ul>
         </div>
@@ -292,7 +299,7 @@
           <h3 class="trait__title">Keeping it running</h3>
           <p>
             A monthly job checks every cited source and opens one issue for anything corrected, retracted or moved. It
-            never edits content. Clinical pages are tracked for sign-off by a clinician. The same checks run on Linux for
+            never edits content. The 32 pages with a Clinical depth show a draft note above that text until a named clinician signs it off, and a signed page goes back to draft by itself if its text changes. The same checks run on Linux for
             every pull request and on Windows once a month.
           </p>
           <p class="trait__proof"><span class="principle__label">Agents</span>
@@ -318,11 +325,12 @@
             <li class="flow__step"><span class="flow__label">Raw files</span> <span class="flow__note">Kept exactly as downloaded</span></li>
             <li class="flow__step"><span class="flow__label">DuckDB model</span> <span class="flow__note">Rebuilt in SQL, in one transaction</span></li>
             <li class="flow__step"><span class="flow__label">Ticker mapping</span> <span class="flow__note">A fallback chain, with source health</span></li>
+            <li class="flow__step"><span class="flow__label">Daily prices</span> <span class="flow__note">Three free price services, in turn</span></li>
             <li class="flow__step"><span class="flow__label">Local web app</span> <span class="flow__note">FastAPI, charts as SVG</span></li>
           </ol>
           <figcaption class="flow-figure__caption">
             How a quarter’s filings become a page.
-            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5ZdRb5swEMc%2Fzb0bmyXtY0lKNa2Tuqba%2BwEXsGJsZpyS7NNPBpOkartEmtaoSp5y%2F%2FOdzZ1%2FBoOY1ZulVATiFsSskFharIEzWYCYA%2BeuktYR6SVwDpxprGlwPAVH6h19cL25s9hU301BCjgr7ZgjGmK9sJC%2FQ3zEBrXBMihsl8ka48acM1LqYD1DVPqONxpzWtLulIA2rOIZ1TosA%2FhEORBJBnxS%2Bj%2BL2xlwVqBD4Kwl144jgKe7QbsoOyoPmFMBfNbPRtrJpfQ2s%2FRrTa3P4idu3VaFia1Z64L8wiIQSVdJR4sGc%2B%2FtLDYgksrVKrjR5qGWEQeRLKVSM6OM7VOJZf8DkbTOmhUdeK4RGV75CKPdgR59iaZRFvQxs%2BgfrK8PWUebd4scHW4CMjU5uwXOQkDoAdsOZhzMThauCvHToFUkyyokvYoHDdvBLneJ9w0FnoaevtPf6Hh%2FH7EDzjwEJ3b2GzUOOKMN5k5thxVyVphOK4O%2Bg5fT2fh8raXoVZ2pKGkRTGNdZUqjUd3u1WTfCfay6qSLG2tNB2KeKZOvBimVahzwqt6TbBpNcVdHP%2Fffq8hZa9Y2p5cnj0Nbkjvcra%2BrbUmhk88v8%2F8TFvw4FvN1vponwFk9HOinkPFI2VoqD4fUwNnix304AL1lNPnntahbzJ00%2BnI4iSdn5IR%2Fbk6iNzjhH8WJOM7Jk8xXZD0n2DRSl6eRcuNfOahUhvkKOMsr9IzM%2Bj3hqn0N%2FH5A5ZVLYWVydUZWxOdmhb%2FBivgoVuLjrNybHH1MR5mfrWlOgyXF1t08fB34yCu0%2Fut5%2BOpa%2FLy7HDSu2RnRiD83GuINNOL%2FgwbwdH%2BD7X0HF%2BNRHK%2Fa%2B0HhGv4H" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a>
+            <a class="flow-figure__edit" href="https://app.diagrams.net/#R5Zhfb9owEMA%2Fzb37T4D2sUCppnVSV6q9X5IjsXDizDEF9uknJw5QlZZI04oQvIS7852dO%2F9sxyAnxWahNIG8BzlJFWYWCxBMpSCnIITLlXVE5QKEAMFKLKg1vATDzBsa52LzYLHKf5iUNAiW2S4Gb329Yq7%2BBH%2FOWm2FWdCwXSRrjOtiTkjrg%2FG0XrMPrLyLaal0fRzqMIpX1KswDBBD7UCOYxDDzP%2BZ309AsBQdgmA1ubprAWK2a7Tzsp3mCRNKQUya3qh0aqG8zCz9XlHto%2FiOa7fVoWNrVmVKfmAc5HidK0fzChNvXVusQI5zV%2BhgRpuEXHIBcrxQWk%2BMNrYJJRfND%2BS4dtYs6cByi8jwxnuY0h3o%2BYCPeBz0XWTZvFiTH7KONh8mmR9OAjIFObsFwYJDqAHbtmIUxLVKXR78R0GXk8ryEPQmanVYt3K2C7wvKIhZqOkH9eWn6%2FuMaxDMQ9Czst%2BpciAYbTBxetuOULDUrEtt0Ffweiobna%2B0xN%2FlmdKM5kE01uUmMyXq%2B712vK8Ee5t1KtM7a80a5DTWJlm2qpnSXYN3%2BR7GIz7CXR59359nUbDarGxCb1cehzYjdzhb32fbkkanXt%2FG%2FycsxGkspqtkOR2DYEW7oPch45nildIeDlWCYPOfj2EB9JIpyb%2BvxbLGxClTXg8n0fCMnIjL5oQf4UR8FSfyNCcvKlmS9ZxgVaky60fKnd9yUOsYkyUIluToGZk0c8Ll%2Bxz4%2BYDaa66FleHNGVmRl82KOMKK%2FCpWoh57CqrmwFRZlfQ9bb3kljwHi%2FbRuDYHcfvaBtltMG5lr2hPuWVn5CS6bE7kEU6ir%2BJkcJqTR5Og91lT7Hurqn6ozLB2d0%2FfWiSSHK3%2Fymy%2FTua%2FHq4HDc7P%2BMlJg8tmIzrCxuD%2FsAFitr%2FqaWwHN0idsruT2jcK91V%2FAQ%3D%3D" target="_blank" rel="noopener" data-drawio>Open in draw.io<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a>
           </figcaption>
         </figure>
 
@@ -330,7 +338,9 @@
           <h3 class="trait__title">How it’s built</h3>
           <p>
             It runs on my computer. An update downloads new SEC data sets, kept exactly as downloaded, loads them into
-            DuckDB, rebuilds every model table from the raw ones in SQL, and maps securities to tickers. A FastAPI app
+            DuckDB, rebuilds every model table from the raw ones in SQL, then maps securities to tickers and fetches daily
+            prices and volume, which 13F data doesn’t have, from three free price services in turn. From these it ranks a
+            list of stocks funds are accumulating, the picks. A FastAPI app
             serves server-rendered pages with charts drawn as inline SVG.
           </p>
         </div>
@@ -341,7 +351,7 @@
             <li>Local DuckDB rather than a hosted database: one user, about 4 GB and analytical queries. It costs nothing, and the trade-off is that nobody else can use it.</li>
             <li>The model is always rebuilt from the raw data, in one transaction. A build that stops part way changes nothing, and a change to a rule applies to all history at once.</li>
             <li>The SEC is the only source of 13F data, so when it rate-limits, the update waits as long as it’s told to. But it stops at once on the page that means the client isn’t properly identified, because waiting can’t fix that.</li>
-            <li>Tickers come through a fallback chain. If the first service doesn’t know a security, two SEC sources are tried next, and every source’s health is shown on the pages, including when a number has no reliable source.</li>
+            <li>Tickers come through a fallback chain. If the first service doesn’t know a security, two SEC sources are tried next, and every source’s health is shown on the pages, including when a number has no reliable source. Tickers and prices are fetched after the rebuild, outside its transaction, into a cache: a service that fails part way leaves the cache as it was, and a fallback’s ticker stays provisional until the first service is asked again on the next run.</li>
             <li>An audit of the stock picks’ backtest found survivorship and look-ahead problems that made past picks look better than they were. It now uses only what was known on each date, keeps a delisted pick’s return to its last price, and counts a quarter only when 90% of its picks have prices. Volume signals can confirm or question a pick but never change the list.</li>
           </ul>
         </div>
