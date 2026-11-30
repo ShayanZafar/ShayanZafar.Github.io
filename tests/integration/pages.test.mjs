@@ -306,6 +306,10 @@ test('every intro-call, email and LinkedIn link on the public pages goes to one 
   for (const { a } of calls) assert.match(textOf(a), /Request an intro call/);
   const home = page('index.html');
   assert.ok(home.querySelector('.hero').querySelectorAll('a').some((a) => a.href === CAL), 'the hero has the intro call');
+  const heroActions = home.querySelector('.hero__actions').querySelectorAll('a');
+  assert.equal(heroActions[0].href, CAL, 'the intro call leads the hero buttons');
+  assert.equal(target('index.html', heroActions[1].href), 'resume/index.html', 'the résumé sits next to it and opens the viewer');
+  assert.equal(textOf(heroActions[1]), 'Résumé');
   assert.ok(home.getElementById('contact').querySelectorAll('a').some((a) => a.href === CAL), 'the contact panel has the intro call');
 });
 

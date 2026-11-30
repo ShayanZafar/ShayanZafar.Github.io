@@ -468,7 +468,7 @@ svg {
   }
 }
 
-/* The one résumé link: a button in every header that opens /resume/, where the PDF downloads. Like search, it shows
+/* The résumé button in every header (the home page's hero has a second one) opens /resume/, where the PDF downloads. Like search, it shows
    only its icon on phones, with its name kept for screen readers; it sits at the right when there's no search button. */
 .site-header__resume {
   padding-inline: 0.625rem;
@@ -734,6 +734,19 @@ svg {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 2rem;
+}
+
+/* On phones the intro call and Résumé can't share a row with their names, so the call takes the full width and the
+   other four buttons follow two to a row, Résumé first, right under it. */
+@media (max-width: 39.99rem) {
+  .hero__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero__actions .btn--primary {
+    grid-column: 1 / -1;
+  }
 }
 
 .hero__meta {
