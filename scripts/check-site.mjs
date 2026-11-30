@@ -48,10 +48,10 @@ const SCRIPT_FRAGMENTS = ['toggle-goatcounter'];
 const BANNED_PHRASES = ['boring', 'heroics', 'day job', 'on the side', 'tour of the architecture',
   'management in miniature', 'no description yet', 'lorem ipsum', 'todo', 'tbd'];
 
-// The owner's job search is private: nothing public (page source, structured data or llms.txt) says they're looking.
-const JOB_SEARCH_PHRASES = ['open to work', 'open to remote', 'open to roles', 'open to new', 'open to opportunities',
+// The copy states facts, not availability: no public text (page source, structured data or llms.txt) advertises it.
+const AVAILABILITY_PHRASES = ['open to work', 'open to remote', 'open to roles', 'open to new', 'open to opportunities',
   'open to hybrid', 'looking for a new', 'job search', 'available for hire', 'actively looking'];
-const jobSearchHit = (s) => JOB_SEARCH_PHRASES.find((phrase) => new RegExp(`\\b${phrase.replace(/ /g, '\\s+')}\\b`, 'i').test(s));
+const availabilityHit = (s) => AVAILABILITY_PHRASES.find((phrase) => new RegExp(`\\b${phrase.replace(/ /g, '\\s+')}\\b`, 'i').test(s));
 
 // The owner's rules on figures (.claude/rules/profile-content.md): no counts of pull requests, commits, lines of
 // code, stars or agents; and the peak team size is stated once, in the MitraTech highlights, across all public text.
@@ -285,8 +285,8 @@ function checkPages() {
       const hit = s.match(re);
       if (hit) error(page, `possible ${name} on a public page: "${hit[0]}"`);
     }
-    const jobSearch = jobSearchHit(s);
-    if (jobSearch) error(page, `says publicly that the owner is looking for work ("${jobSearch}"); the job search is private`);
+    const availability = availabilityHit(s);
+    if (availability) error(page, `availability wording ("${availability}"): the copy states facts only`);
     const vanity = s.match(VANITY_METRIC) || text.match(VANITY_METRIC);
     if (vanity) error(page, `vanity metric "${vanity[0]}": no counts of pull requests, commits, lines of code, stars or agents`);
     peakTeam.push(...[...s.matchAll(PEAK_TEAM)].map(() => page));
@@ -367,8 +367,8 @@ function checkDiscovery() {
     const text = read(LLMS_TXT);
     if (!/^# \S/.test(text)) error(LLMS_TXT, 'must start with a "# Name" heading');
     if (!/^> \S/m.test(text)) error(LLMS_TXT, 'needs a one-paragraph "> " summary under the heading');
-    const jobSearch = jobSearchHit(text);
-    if (jobSearch) error(LLMS_TXT, `says publicly that the owner is looking for work ("${jobSearch}"); the job search is private`);
+    const availability = availabilityHit(text);
+    if (availability) error(LLMS_TXT, `availability wording ("${availability}"): the copy states facts only`);
     for (const [, url] of text.matchAll(/\]\((https?:[^)\s]+)\)/g)) {
       const target = resolveLocal('index.html', url);
       if (target && !exists(target.file)) error(LLMS_TXT, `broken link: ${url} (no file ${target.file})`);

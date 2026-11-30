@@ -121,15 +121,14 @@ with the page when your title, employer or location changes:
 
 - Each page's `<title>`, meta description and Open Graph tags.
 - The structured data (JSON-LD) in the `<head>` of `index.html`: a `ProfilePage` about a `Person` with your title,
-  employer, location, the places you'll work (`hasOccupation` › `occupationLocation`), skills and profiles.
+  employer, location, where you work (`hasOccupation` › `occupationLocation`), skills and profiles.
   The other public pages each have a short one (`Article` for How I work and System design, `WebPage` for the
   résumé) whose author or subject points to that `Person`, so search engines tie them together.
 - `llms.txt`, written in the first person like the site, with no year counts so it doesn't go stale.
 - `sitemap.xml`: a new public page goes in it (the checks fail otherwise).
 
-Your job search is private, so nothing public says you're looking: no "open to roles" lines in the copy, the
-structured data or `llms.txt` (the checks fail on the phrases in `JOB_SEARCH_PHRASES`). The site is found by what it
-states as fact: your title, Richmond Hill and the Greater Toronto Area, and the remote teams you lead. What helps most
+The copy states facts, not availability: no "open to roles" lines in the copy, the structured data or `llms.txt`
+(the checks fail on the phrases in `AVAILABILITY_PHRASES`). The site is found by what it states as fact: your title, Richmond Hill and the Greater Toronto Area, and the remote teams you lead. What helps most
 happens off the site: Google Search Console and Bing Webmaster Tools with the sitemap submitted, and a LinkedIn
 location and headline that match the site, since search engines and AI assistants weigh LinkedIn heavily.
 
@@ -180,7 +179,7 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    duplicate ids; images have alt text; every link to another site opens in a new tab with `rel="noopener"` and
    ends with `<span class="new-tab"> (opens in new tab)</span>` for screen readers (`main.js` adds the same to the
    GitHub links it builds), while links within the site, `mailto:` and the PDF stay as they are; `?v=` asset versions match across pages; and the
-   site's own rules: no phone number or postal code, no casual or placeholder wording, nothing that says you're looking for work, no counts of pull requests, commits, lines of code, stars or agents, and "12 engineers" stated only once across the pages and `llms.txt`. Visit statistics: every
+   site's own rules: no phone number or postal code, no casual or placeholder wording, no availability wording, no counts of pull requests, commits, lines of code, stars or agents, and "12 engineers" stated only once across the pages and `llms.txt`. Visit statistics: every
    public page loads GoatCounter once and shows the footer notice, click events are named consistently, and
    `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). Search engines and AI assistants:
    each indexable page has its canonical address, structured data parses as JSON, `robots.txt` blocks nothing and
@@ -259,7 +258,7 @@ procedures Claude follows when one is called for.
 
 | Rules file | Loads when Claude touches |
 | --- | --- |
-| `.claude/rules/profile-content.md` (what the site may say about you: title, figures, confidentiality, wording; the agents check against it) | `index.html`, any page in a folder (`*/index.html`), `llms.txt`, `sitemap.xml` |
+| `.claude/rules/profile-content.md` (what the site may say about you: title, figures, privacy, wording; the agents check against it) | `index.html`, any page in a folder (`*/index.html`), `llms.txt`, `sitemap.xml` |
 | `.claude/rules/resume-print.md` (the résumé PDF and its SVG pages) | `index.html`, `assets/css/styles.css`, `assets/js/main.js` (Chrome runs it when the PDF is made), `.github/workflows/site.yml`, `resume/index.html`, `scripts/resume-svg.mjs` |
 | `.claude/rules/visit-statistics.md` (GoatCounter, `/admin/`) | any page (`**/*.html`) |
 
