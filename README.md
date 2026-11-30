@@ -26,7 +26,8 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | `assets/Shayan_Zafar_Ahmad_Resume-page-N.svg` | One SVG per PDF page, made from the PDF by `scripts/resume-svg.mjs` on every deploy, on a white sheet so they read the same in dark mode |
 | `scripts/resume-svg.mjs` | Makes the SVG pages from the résumé PDF with `pdftocairo` (poppler-utils), and fails if `/resume/` shows a different number of pages than the PDF has (not deployed) |
 | `CLAUDE.md` | Claude Code's standing instructions for the site (rules, the definition of done, commands), loaded with every request and kept within 600 words (not deployed; see [Instructions for Claude](#instructions-for-claude)) |
-| `.claude/rules/` | Claude's rules for one area each, loaded only when Claude touches the files they're for: `resume-print.md` and `visit-statistics.md` (not deployed) |
+| `.claude/rules/` | Claude's rules for one area each, loaded only when Claude touches the files they're for: `profile-content.md`, `resume-print.md` and `visit-statistics.md` (not deployed) |
+| `.claude/agents/` | Three reviewers Claude can run, each reporting findings without editing: `profile-curator` (what the site says about you, the résumé and a LinkedIn draft), `system-design-reviewer` (the System design page and its diagrams) and `discovery` (search engines and AI assistants) (not deployed; see [Instructions for Claude](#instructions-for-claude)) |
 | `scripts/preview.cmd`, `scripts/preview.command`, `scripts/preview.sh` | Double-click (Windows, macOS) or run (Linux) to preview the site at http://localhost:4173 (not deployed) |
 | `scripts/check-site.mjs` | Site checks (links, structure, copy and privacy rules, robots.txt, the sitemap, llms.txt and structured data, site search, the GitHub snapshot, the core-flows map, what isn't deployed, that the tests run, Claude's instruction files), run locally and on every push |
 | `scripts/drawio.mjs` | Keeps each System design diagram and its "Open in draw.io" link in step: run `node scripts/drawio.mjs` after editing a diagram's boxes to rebuild its link; `check-site.mjs` fails while a link opens different boxes (not deployed) |
@@ -46,6 +47,7 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | `.github/dependabot.yml` | Monthly update pull requests for the GitHub Actions the workflows use |
 | `.github/pull_request_template.md` | The checklist every pull request starts from |
 | `.claude/skills/verify/SKILL.md` | The `verify` skill: Claude runs `scripts/check-site.mjs` before each commit (not deployed) |
+| `.claude/skills/site-audit/SKILL.md` | The `site-audit` skill: runs the three reviewers in `.claude/agents/` together and merges their findings into one prioritized list, with clear fixes in one pull request (not deployed) |
 | `.claude/skills/backlog/SKILL.md` | The `backlog` skill: how Claude files, triages and works the `debt` and `decision` issues (not deployed) |
 | `robots.txt` | Lets every crawler in, search engines and AI assistants alike, and points them to the sitemap |
 | `sitemap.xml` | The public pages and the résumé PDF, for search engines |
@@ -176,7 +178,7 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    duplicate ids; images have alt text; every link to another site opens in a new tab with `rel="noopener"` and
    ends with `<span class="new-tab"> (opens in new tab)</span>` for screen readers (`main.js` adds the same to the
    GitHub links it builds), while links within the site, `mailto:` and the PDF stay as they are; `?v=` asset versions match across pages; and the
-   site's own rules: no phone number or postal code, no casual or placeholder wording, and nothing that says you're looking for work. Visit statistics: every
+   site's own rules: no phone number or postal code, no casual or placeholder wording, nothing that says you're looking for work, no counts of pull requests, commits, lines of code or stars, and "12 engineers" stated only once across the pages and `llms.txt`. Visit statistics: every
    public page loads GoatCounter once and shows the footer notice, click events are named consistently, and
    `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). Search engines and AI assistants:
    each indexable page has its canonical address, structured data parses as JSON, `robots.txt` blocks nothing and
@@ -191,7 +193,7 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    adds anything to the served files. Not deployed: the workflow's Assemble site step leaves out `.git`, `.github`,
    `.claude`, `scripts`, `docs`, `tests`, `.gitignore` and `CLAUDE.md`. Instructions for Claude: `CLAUDE.md` stays
    within 600 words, and each `.claude/rules/` file lists the files it's for under `paths` (every glob must match a
-   file in the repo), stays within 500 words, not counting that list, and isn't ignored by git. Then the unit
+   file in the repo), stays within 500 words, not counting that list, and isn't ignored by git; each `.claude/agents/` file has a `name` matching its file name and a `description`, stays within 500 words and isn't ignored by git. Then the unit
    tests (`tests/unit/`) and the integration tests (`tests/integration/`) run with `node --test`.
    Tests run: the workflow runs `node --test` and `tests/ui/run.sh` on every pull request, its build job needs both
    test jobs, `run.sh` pins an exact Playwright version, and the repo holds no npm package (`package.json`, lockfiles,
@@ -255,6 +257,7 @@ procedures Claude follows when one is called for.
 
 | Rules file | Loads when Claude touches |
 | --- | --- |
+| `.claude/rules/profile-content.md` (what the site may say about you: title, figures, confidentiality, wording; the agents check against it) | `index.html`, any page in a folder (`*/index.html`), `llms.txt`, `sitemap.xml` |
 | `.claude/rules/resume-print.md` (the résumé PDF and its SVG pages) | `index.html`, `assets/css/styles.css`, `assets/js/main.js` (Chrome runs it when the PDF is made), `.github/workflows/site.yml`, `resume/index.html`, `scripts/resume-svg.mjs` |
 | `.claude/rules/visit-statistics.md` (GoatCounter, `/admin/`) | any page (`**/*.html`) |
 
@@ -262,6 +265,15 @@ Long instructions get followed less carefully, so a rule that matters for one ar
 (or a new one, with `paths`), not in `CLAUDE.md`. The checks keep both small: they fail when `CLAUDE.md` passes
 600 words or a rules file passes 500, has no `paths`, or names a glob that matches no file. The two budgets are
 `CLAUDE_MD_MAX_WORDS` and `RULE_MAX_WORDS` in `scripts/check-site.mjs`.
+
+**Reviewers.** The agents in `.claude/agents/` each review one area and report findings (file, line, the problem
+and a suggested fix) without editing: `profile-curator` checks the profile, the résumé and a LinkedIn draft you give
+it for consistency and claims that are overstated or unbacked; `system-design-reviewer` checks the System design
+write-ups and diagrams for logic gaps, mismatches and sensitive details; `discovery` checks titles, descriptions,
+structured data, the sitemap, `llms.txt` and Lighthouse. Ask Claude for a site audit (or type `/site-audit`) to run
+all three at once: it merges their findings, opens one pull request with the clear fixes and lists what's yours to
+decide. Run it when content changes rather than on a schedule; reviewers always find something. Agents can draft
+LinkedIn text but can't change your LinkedIn profile.
 
 ## Sharing on LinkedIn
 

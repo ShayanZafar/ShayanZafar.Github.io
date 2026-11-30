@@ -130,3 +130,33 @@ export function instructionReport({ claudeMd, rules, files, limits }) {
   }
   return { problems, claudeMdWords, ruleWords };
 }
+
+/** The value of a top-level `key: value` line in frontmatter, unquoted (null when absent or empty). */
+const frontmatterValue = (frontmatter, key) => {
+  const line = (frontmatter || '').split(/\r?\n/).find((l) => new RegExp(`^${key}\\s*:`).test(l));
+  const value = line ? unquote(line.replace(/^[^:]*:/, '')) : '';
+  return value || null;
+};
+
+/**
+ * Checks the subagents in .claude/agents/. Claude Code picks one by its `description` and calls it by its `name`,
+ * so each needs both, the name must match the file's name, and its instructions stay within a word budget.
+ * Takes [{ file, text }] and the most words each may have; returns the problems as [{ file, message }] and the
+ * word counts.
+ */
+export function agentReport({ agents, limit }) {
+  const problems = [];
+  const agentWords = [];
+  for (const { file, text } of agents) {
+    const { frontmatter, body } = splitFrontmatter(text);
+    const name = frontmatterValue(frontmatter, 'name');
+    const expected = file.split('/').pop().replace(/\.md$/, '');
+    if (!name) problems.push({ file, message: 'has no name in its frontmatter, so Claude Code can\'t call it' });
+    else if (name !== expected) problems.push({ file, message: `is named "${name}" in its frontmatter; name the file ${name}.md or the agent ${expected}` });
+    if (!frontmatterValue(frontmatter, 'description')) problems.push({ file, message: 'has no description, which is what Claude Code uses to decide when to run it' });
+    const words = wordCount(body);
+    agentWords.push(words);
+    if (words > limit) problems.push({ file, message: `is ${words} words, over the ${limit} an agent may have: trim it, or move shared rules to .claude/rules/` });
+  }
+  return { problems, agentWords };
+}
