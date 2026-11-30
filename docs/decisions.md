@@ -6,3 +6,4 @@ Decisions made before Oct 12, 2026 are recorded inline in CLAUDE.md and `.claude
 
 <!-- Format: - YYYY-MM-DD — <decision>. Why: <reason>. (#n) -->
 - 2026-11-30 — The product repos are private, so Projects describes them by hand with descriptions only, with no links to the code or the apps (owner, 2026-11-30), and the live commit list follows this site's own public repo. Why: a private repo's links 404 for visitors and its commits can't be fetched by the deploy or the browser. (thread request, 2026-11-30)
+- 2026-11-30 — The résumé is also shown at /resume/ as SVG pages made from the PDF with pdftocairo on each deploy, not redrawn from the HTML. Why: one source (the PDF) means the SVG can't drift from it; the trade-off is that SVG text is outlines, so the PDF stays the copy with selectable text. (thread request, 2026-11-30)
