@@ -107,7 +107,7 @@ export const inlineScripts = (html) => parseHTML(html).querySelectorAll('script'
   .map((s) => s.textContent);
 
 // GitHub data in the shape the Site workflow's snapshot keeps (the same fields GitHub's API returns, cut down).
-export const commit = (sha, date, message, parents = 1, repo = 'ShayanZafar/ThirteenF') => ({
+export const commit = (sha, date, message, parents = 1, repo = 'ShayanZafar/ShayanZafar.Github.io') => ({
   html_url: `https://github.com/${repo}/commit/${sha}`,
   parents: Array.from({ length: parents }, (_, i) => ({ sha: `${sha}p${i}` })),
   commit: { author: { date }, message },

@@ -15,7 +15,7 @@ export const DAY = 24 * HOUR;
 export const ago = (ms) => new Date(Date.parse(NOW) - ms).toISOString();
 
 export const commit = (sha, date, message, parents = 1) => ({
-  html_url: `https://github.com/ShayanZafar/ThirteenF/commit/${sha}`,
+  html_url: `https://github.com/ShayanZafar/ShayanZafar.Github.io/commit/${sha}`,
   parents: Array.from({ length: parents }, (_, i) => ({ sha: `${sha}p${i}` })),
   commit: { author: { date }, message },
 });
@@ -25,7 +25,7 @@ export const repo = (name, pushedAt, extra = {}) => ({
   pushed_at: pushedAt, topics: [], language: 'Python', stargazers_count: 0, homepage: null, ...extra,
 });
 
-export const COMMITS_API = 'https://api.github.com/repos/ShayanZafar/ThirteenF/commits?per_page=10';
+export const COMMITS_API = 'https://api.github.com/repos/ShayanZafar/ShayanZafar.Github.io/commits?per_page=10';
 export const REPOS_API = 'https://api.github.com/users/ShayanZafar/repos?sort=pushed&per_page=100';
 
 // count.js stand-in: like GoatCounter's script, it takes the page path from window.goatcounter.path() when the page

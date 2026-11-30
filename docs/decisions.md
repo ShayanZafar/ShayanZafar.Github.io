@@ -5,3 +5,4 @@ Choices the owner made, or that took their default after 7 days without an answe
 Decisions made before Oct 12, 2026 are recorded inline in CLAUDE.md and `.claude/rules/` with their dates.
 
 <!-- Format: - YYYY-MM-DD — <decision>. Why: <reason>. (#n) -->
+- 2026-11-30 — The product repos are private, so Projects describes them by hand with descriptions only, with no links to the code or the apps (owner, 2026-11-30), and the live commit list follows this site's own public repo. Why: a private repo's links 404 for visitors and its commits can't be fetched by the deploy or the browser. (thread request, 2026-11-30)

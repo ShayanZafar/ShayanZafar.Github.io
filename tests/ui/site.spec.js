@@ -6,7 +6,7 @@ import { COMMITS_API, DAY, HOUR, LIVE_SITE, REPOS_API, ago, commit, expect, repo
 
 const freshSnapshot = (takenAgo = 2 * HOUR) => ({
   generatedAt: ago(takenAgo),
-  commits: { 'ShayanZafar/ThirteenF': [commit('s1', ago(DAY), 'From the snapshot'), commit('s2', ago(2 * DAY), 'Also from the snapshot')] },
+  commits: { 'ShayanZafar/ShayanZafar.Github.io': [commit('s1', ago(DAY), 'From the snapshot'), commit('s2', ago(2 * DAY), 'Also from the snapshot')] },
   repos: [repo('Newer', ago(5 * DAY), { homepage: 'https://newer.example.com/' })],
 });
 
@@ -76,7 +76,7 @@ test("the project cards show the snapshot, then GitHub's API when the snapshot i
   site.snapshot = null;
   site.github = { [COMMITS_API]: { status: 403, body: { message: 'API rate limit exceeded' } }, [REPOS_API]: { status: 403, body: {} } };
   await page.reload();
-  await expect(commits.first()).toContainText('Show where the money moves');
+  await expect(commits.first()).toContainText('Instructions point at the README section');
   await expect(badge).toBeHidden();
   await expect(page.locator('.more-repos')).toBeHidden();
   await expect(page.getByRole('link', { name: 'All repositories on GitHub' })).toBeVisible();

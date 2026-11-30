@@ -24,7 +24,7 @@ const snapshotTaken = (takenAgo) => ({
     commit('s1', ago(DAY), 'From the snapshot', 1, r),
     commit('s2', ago(2 * DAY), 'Also from the snapshot', 1, r),
   ]])),
-  repos: [repo('Newer', ago(5 * DAY)), repo('CImg', ago(DAY)), repo('ThirteenF', ago(DAY)), repo('Forked', ago(DAY), { fork: true })],
+  repos: [repo('Newer', ago(5 * DAY)), repo('CImg', ago(DAY)), repo('ShayanZafar.Github.io', ago(DAY)), repo('Forked', ago(DAY), { fork: true })],
 });
 
 const api = {
@@ -40,7 +40,7 @@ const view = (document) => ({
 });
 
 test("the home page shows the deploy's snapshot, and GitHub's API when the snapshot is stale or missing", async () => {
-  assert.ok(REPOS.includes('ShayanZafar/ThirteenF'), 'the ThirteenF card shows its commits');
+  assert.ok(REPOS.includes('ShayanZafar/ShayanZafar.Github.io'), 'the project card shows this site\'s commits');
   assert.equal(USER, 'ShayanZafar');
 
   // A fresh snapshot: shown as it is, and GitHub's API is never called.
@@ -49,7 +49,7 @@ test("the home page shows the deploy's snapshot, and GitHub's API when the snaps
   assert.deepEqual(fresh.calls, [SNAPSHOT_URL]);
   assert.deepEqual(view(fresh.document), {
     commits: ['Oct 17From the snapshot', 'Oct 16Also from the snapshot'],
-    repos: ['Newer'], // CImg and ThirteenF are excluded by the page; forks never appear
+    repos: ['Newer'], // CImg and this site are excluded by the page; forks never appear
     reposShown: true,
     badges: ['Synced 2 hours ago', 'Synced 2 hours ago'],
   });
