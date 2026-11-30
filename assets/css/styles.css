@@ -736,6 +736,19 @@ svg {
   margin-top: 2rem;
 }
 
+/* On phones the intro call and Résumé can't share a row with their names, so the call takes the full width and the
+   other four buttons follow two to a row, Résumé first, right under it. */
+@media (max-width: 39.99rem) {
+  .hero__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero__actions .btn--primary {
+    grid-column: 1 / -1;
+  }
+}
+
 .hero__meta {
   display: flex;
   flex-wrap: wrap;
