@@ -91,6 +91,8 @@ const SNAPSHOT_FIELDS = {
 const ROBOTS = 'robots.txt';
 const SITEMAP = 'sitemap.xml';
 const LLMS_TXT = 'llms.txt';
+// Google Search Console keeps the site verified only while this tag stays on the home page.
+const SEARCH_CONSOLE_TAG = /<meta name="google-site-verification" content="[\w-]+">/;
 
 // The core flows and the tests that cover each at every level; see checkCoreFlows().
 const CORE_FLOWS = 'docs/core-flows.md';
@@ -304,6 +306,10 @@ function checkDiscovery() {
     for (const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       try { JSON.parse(m[1]); } catch (e) { error(page, `structured data (JSON-LD) is not valid JSON: ${e.message}`); }
     }
+  }
+
+  if (exists('index.html') && !SEARCH_CONSOLE_TAG.test(stripComments(html('index.html')))) {
+    error('index.html', 'needs its <meta name="google-site-verification"> tag, or Google Search Console unverifies the site');
   }
 
   if (!exists(ROBOTS)) error(ROBOTS, 'is missing: it lets crawlers in and names the sitemap');

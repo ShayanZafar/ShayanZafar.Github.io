@@ -123,6 +123,9 @@ elsewhere would read as keyword stuffing, which search engines penalize. What he
 it in Google Search Console and Bing Webmaster Tools and submit the sitemap there, and keep LinkedIn's location, headline
 and Open to Work settings in line with the site, since search engines and AI assistants weigh LinkedIn heavily.
 
+The `google-site-verification` meta tag in `index.html` proves to Google Search Console that the site is yours. Leave
+it in: without it Search Console stops showing the site's data (the checks fail if it's missing).
+
 **Caching:** GitHub Pages lets browsers cache files for 10 minutes. When you change `styles.css` or `main.js`,
 bump the `?v=` date on their links in every page so returning visitors don't get new HTML with old CSS. The checks
 fail if the versions differ between pages.
