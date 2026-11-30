@@ -17,7 +17,7 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | `how-i-work/index.html` | "How I work": long-form engineering and management style, each point backed by an example (served at `/how-i-work/`) |
 | `resume/index.html` | The résumé in the browser: each PDF page as an SVG image that scales to the screen and can be zoomed or opened on its own, with PDF and SVG downloads (served at `/resume/`) |
 | `assets/css/styles.css` | Styles, including automatic dark mode and the print/PDF résumé layout |
-| `assets/js/main.js` | Small enhancements: auto-updating "years of experience", career highlight toggles, active nav link, GitHub commits and repo list (from the deploy's snapshot, or GitHub's API when that's stale) |
+| `assets/js/main.js` | Small enhancements: auto-updating "years of experience", career highlight toggles, active nav link, site search, GitHub commits and repo list (from the deploy's snapshot, or GitHub's API when that's stale) |
 | `assets/data/github.json` | Snapshot of the GitHub commits and repos shown under Projects, written by the Site workflow on every deploy and never committed (git-ignored); `main.js` calls GitHub's API only when it's over 12 hours old or missing |
 | `assets/img/shayan-zafar-ahmad.jpg` | Portrait used in the hero (600×600, face-centred crop, metadata stripped) |
 | `assets/img/og-image.png` | Link-preview image shown when the URL is shared on LinkedIn, Slack, etc. (1200×627) |
@@ -27,12 +27,12 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | `CLAUDE.md` | Claude Code's standing instructions for the site (rules, the definition of done, commands), loaded with every request and kept within 600 words (not deployed; see [Instructions for Claude](#instructions-for-claude)) |
 | `.claude/rules/` | Claude's rules for one area each, loaded only when Claude touches the files they're for: `resume-print.md` and `visit-statistics.md` (not deployed) |
 | `scripts/preview.cmd`, `scripts/preview.command`, `scripts/preview.sh` | Double-click (Windows, macOS) or run (Linux) to preview the site at http://localhost:4173 (not deployed) |
-| `scripts/check-site.mjs` | Site checks (links, structure, copy and privacy rules, the GitHub snapshot, the core-flows map, what isn't deployed, that the tests run, Claude's instruction files), run locally and on every push |
+| `scripts/check-site.mjs` | Site checks (links, structure, copy and privacy rules, site search, the GitHub snapshot, the core-flows map, what isn't deployed, that the tests run, Claude's instruction files), run locally and on every push |
 | `scripts/instruction-files.mjs` | The pure parts of the check of Claude's instruction files (word counts, `paths` globs), used by `check-site.mjs` and unit-tested (not deployed) |
-| `tests/unit/` | Unit tests: one module each (`main.js`, a page's own script, the print layout, the checks' `instruction-files.mjs`), with no network. Run with `node --test` (Node's built-in test runner, no packages) locally and on every push and pull request (not deployed) |
+| `tests/unit/` | Unit tests: one module each (`main.js`, its site search in `search.test.mjs`, a page's own script, the print layout, the checks' `instruction-files.mjs`), with no network. Run with `node --test` (Node's built-in test runner, no packages) locally and on every push and pull request (not deployed) |
 | `tests/integration/` | Integration tests: `main.js` on the real pages, the pages with the stylesheet, the résumé PDF and each other, GitHub's API and the snapshot played by stand-ins. Run with `node --test` like the unit tests (not deployed) |
 | `tests/ui/` | UI tests: Playwright drives Chromium against the site served by `python3 -m http.server`, with GitHub, GoatCounter, Google Fonts and the linked sites played by the stand-ins in `stand-ins.js`. `run.sh` runs them with Playwright fetched by `npx` at a pinned version, so nothing is installed in the repo; CI runs them on every push and pull request (not deployed) |
-| `tests/support/` | What the unit and integration tests run the pages' scripts with: `mini-dom.mjs`, a small stand-in for the browser's DOM, and `browser.mjs`, a fixed clock and stand-ins for fetch, location and localStorage (not deployed) |
+| `tests/support/` | What the unit and integration tests run the pages' scripts with: `mini-dom.mjs`, a small stand-in for the browser's DOM (with focus and events that bubble), and `browser.mjs`, a fixed clock and stand-ins for fetch (including the other pages, for search), DOMParser, location and localStorage (not deployed) |
 | `docs/core-flows.md` | The core flows a visitor or you rely on, each with the unit, integration and UI tests that cover it, and how many gaps are still allowed (not deployed) |
 | `docs/decisions.md` | Decisions you made, one line each (date, decision, why, issue); pending decisions and debt are GitHub issues labelled `decision` and `debt` (not deployed) |
 | `.github/ISSUE_TEMPLATE/` | The forms for a new `debt` or `decision` issue |
@@ -87,6 +87,22 @@ up within a day of your first push to it (the site redeploys daily), or sooner w
 The section stays hidden while no repo qualifies. The project card's "In active development" label switches to
 "Personal project" automatically after 90 days without commits to this site.
 
+**Site search:** the **Search** button in the header (or the `/` key) opens a field that suggests matching sections
+from both pages as you type. Up and down arrows move through the suggestions, Enter or a click goes to one, and
+Escape closes the list and then the search. It follows the WAI-ARIA combobox pattern. There's no server: the first
+time search opens, `main.js` builds an index in the browser from the page itself and fetches the other page once.
+
+- An entry is any element in `<main>` with an `id` and an `h1`–`h3` of its own (a section, a role, a principle, a
+  project, a trait on How I work), so a suggestion links straight to it. Text in a part without its own heading
+  counts towards the section around it. Give a new section an `id` and a heading and it's searchable, with nothing
+  else to update.
+- Left out: `nav`, `.print-only`, `hidden` and `aria-hidden` elements, section numbers, and anything marked
+  `data-search-skip` (the commit and repo lists filled in from GitHub).
+- A new page with content goes in `SEARCH_PAGES` in `main.js` and needs the header's search markup (copy it from
+  `index.html`); the checks fail otherwise.
+- On phones the button shows only its icon, and the name beside the logo is hidden below 432px wide so the header
+  stays on one line.
+
 **Caching:** GitHub Pages lets browsers cache files for 10 minutes. When you change `styles.css` or `main.js`,
 bump the `?v=` date on their links in every page so returning visitors don't get new HTML with old CSS. The checks
 fail if the versions differ between pages.
@@ -131,7 +147,8 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    duplicate ids; images have alt text; new-tab links are safe; `?v=` asset versions match across pages; and the
    site's own rules: no phone number or postal code, and no casual or placeholder wording. Visit statistics: every
    public page loads GoatCounter once and shows the footer notice, click events are named consistently, and
-   `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). GitHub snapshot: `main.js` and the
+   `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). Site search: each page with
+   content has the search in its header and is listed in `main.js`'s `SEARCH_PAGES`. GitHub snapshot: `main.js` and the
    workflow use the same path, and a snapshot, when there is one, has the fields `main.js` reads, a list for every
    `data-gh-commits` repo, and no phone number or postal code. Core flows: every flow in `docs/core-flows.md` names
    a unit, an integration and a UI test (`file` › exact test title) or marks the gap with `—`; each named test must

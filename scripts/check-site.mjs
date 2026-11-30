@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks for shayanzafar.github.io. No dependencies, so it runs the same locally and in GitHub Actions.
 //
-//   node scripts/check-site.mjs                  structure, links between pages, copy and privacy rules, core flows,
+//   node scripts/check-site.mjs                  structure, links between pages, copy and privacy rules, site search, core flows,
 //                                                what isn't deployed, that the tests run, Claude's instruction files
 //   node scripts/check-site.mjs --external       ...plus every external link
 //   node scripts/check-site.mjs --external-only  only external links
@@ -23,6 +23,9 @@ const CHECK_INTERNAL = !argv.includes('--external-only');
 const SITE_ORIGIN = 'https://shayanzafar.github.io/';
 const PAGES = ['index.html', 'how-i-work/index.html', 'resume/index.html', '404.html', 'admin/index.html'];
 const PAGES_NEEDING_DESCRIPTION = ['index.html', 'how-i-work/index.html', 'resume/index.html'];
+// Site search: every page with content has the search in its header, and main.js indexes it (SEARCH_PAGES).
+const SEARCHABLE_PAGES = ['index.html', 'how-i-work/index.html'];
+const SEARCH_MARKUP = ['data-search-toggle', 'id="site-search"', 'role="combobox"', 'role="listbox"', 'data-search-status'];
 const RESUME_PDF = 'assets/Shayan_Zafar_Ahmad_Resume.pdf';
 // The résumé as SVG, one file per PDF page, made from the PDF by scripts/resume-svg.mjs (the Site workflow reruns it
 // after each PDF render). The viewer page shows every page and offers each for download.
@@ -302,6 +305,24 @@ const badField = (list, fields) => {
 /** A file's text without its whole-line comments (// in JavaScript, # in YAML and shell). */
 const withoutLineComments = (s) => s.split('\n').filter((line) => !/^\s*(\/\/|#)/.test(line)).join('\n');
 
+/** The address a page is served at: "how-i-work/index.html" is "/how-i-work/". */
+const servedPath = (page) => `/${page.replace(/index\.html$/, '')}`;
+
+function checkSearch() {
+  const main = 'assets/js/main.js';
+  const list = withoutLineComments(read(main)).match(/const SEARCH_PAGES = \[([\s\S]*?)\];/);
+  if (!list) { error(main, 'must list the pages search indexes in SEARCH_PAGES'); return; }
+  const paths = [...list[1].matchAll(/path: '([^']+)'/g)].map((m) => m[1]);
+  for (const page of SEARCHABLE_PAGES) {
+    if (!paths.includes(servedPath(page))) error(main, `SEARCH_PAGES must include ${servedPath(page)} (${page}) so search finds its content`);
+    if (!exists(page)) continue;
+    for (const part of SEARCH_MARKUP) if (!html(page).includes(part)) error(page, `the header's site search is missing ${part}`);
+  }
+  for (const path of paths) {
+    if (!SEARCHABLE_PAGES.some((page) => servedPath(page) === path)) error(main, `SEARCH_PAGES lists ${path}, which isn't a page with content`);
+  }
+}
+
 function checkGitHubSnapshot() {
   // main.js reads the snapshot from where the Site workflow writes it; a mention in a comment doesn't count.
   for (const file of SNAPSHOT_READER_AND_WRITER) {
@@ -483,7 +504,7 @@ async function checkExternalLinks() {
 const started = Date.now();
 const summaries = [];
 if (CHECK_INTERNAL) {
-  checkPages(); checkAssets(); checkGitHubSnapshot(); checkNotDeployed(); checkTestsRun(repoFiles().files);
+  checkPages(); checkAssets(); checkSearch(); checkGitHubSnapshot(); checkNotDeployed(); checkTestsRun(repoFiles().files);
   summaries.push(checkCoreFlows(), checkInstructionFiles());
 }
 const externalCount = CHECK_EXTERNAL ? await checkExternalLinks() : 0;

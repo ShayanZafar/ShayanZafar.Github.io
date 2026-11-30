@@ -114,6 +114,54 @@ test('main.js on the How I work page fetches nothing and leaves its content as w
   }
 });
 
+test('site search on the real pages suggests sections from both pages, each linking to a section that exists', async () => {
+  const pages = { '/': 'index.html', '/how-i-work/': 'how-i-work/index.html' };
+  const routes = Object.fromEntries(Object.entries(pages).map(([path, file]) => [path, read(file)]));
+  for (const [path, file] of Object.entries(pages)) {
+    const { document, window, calls } = runMain(read(file), { now: NOW, location: { pathname: path }, routes });
+    await settle();
+    assert.ok(!calls.some((url) => url in pages), `${file}: no page is fetched before search opens`);
+
+    // The parts of the combobox point at each other.
+    const toggle = document.querySelector('[data-search-toggle]');
+    const input = document.querySelector('[role="combobox"]');
+    assert.ok(document.getElementById(toggle.getAttribute('aria-controls')), `${file}: the button controls the panel`);
+    assert.equal(document.getElementById(input.getAttribute('aria-controls'))?.getAttribute('role'), 'listbox');
+    assert.equal(textOf(document.querySelector(`label[for="${input.id}"]`)), 'Search this site');
+
+    toggle.click();
+    const found = new Set();
+    for (const query of ['hiring', 'kafka', 'phases', 'webvtt', 'guardrails']) {
+      input.value = query;
+      input.dispatchEvent({ type: 'input' });
+      await settle();
+      const options = document.querySelectorAll('[role="option"]');
+      assert.ok(options.length > 0, `${file}: "${query}" has suggestions`);
+      for (const option of options) found.add(textOf(option.querySelector('.site-search__where')).split(' › ')[0]);
+    }
+    assert.deepEqual([...found].sort(), ['Home', 'How I work'], `${file}: suggestions come from both pages`);
+    assert.ok(!window.location.assigned);
+
+    // Each suggestion for "hiring" goes to a section with that id on its page.
+    input.value = 'hiring';
+    input.dispatchEvent({ type: 'input' });
+    await settle();
+    const count = document.querySelectorAll('[role="option"]').length;
+    for (let i = 0; i < count; i++) {
+      if (document.getElementById('site-search').hidden) toggle.click();
+      input.value = 'hiring';
+      input.dispatchEvent({ type: 'input' });
+      await settle();
+      window.location.assigned = undefined;
+      window.location.hash = '';
+      document.getElementById(`site-search-option-${i}`).click();
+      const to = window.location.assigned ?? `${path}#${window.location.hash}`;
+      const [toPath, id] = to.split('#');
+      assert.ok(page(pages[toPath]).getElementById(id), `${file}: ${to} exists`);
+    }
+  }
+});
+
 test("the print layout of the home page keeps the résumé's name, headings, dates and T-SQL, and links the one PDF", () => {
   const home = page('index.html');
   const printed = visibleText(home.querySelector('body'), printHidden());
