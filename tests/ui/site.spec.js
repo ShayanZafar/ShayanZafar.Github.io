@@ -47,6 +47,15 @@ test('the home page shows about and Now, how I lead, career and projects', async
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(page.locator('#career')).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+  // On a phone the section links sit in a second row of the header, and a section's heading lands below the header.
+  await nav.getByRole('link', { name: 'Career', exact: true }).click();
+  await expect(page).toHaveURL(/#career$/);
+  await expect.poll(async () => {
+    const header = await page.locator('#site-header').boundingBox();
+    const heading = await page.locator('#career h2').boundingBox();
+    return heading.y >= header.y + header.height && heading.y < 400;
+  }).toBe(true);
 });
 
 test("the project cards show the snapshot, then GitHub's API when the snapshot is stale", async ({ page, site }) => {

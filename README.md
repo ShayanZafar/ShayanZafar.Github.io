@@ -105,7 +105,9 @@ time search opens, `main.js` builds an index in the browser from the page itself
 - A new page with content goes in `SEARCH_PAGES` in `main.js` and needs the header's search markup (copy it from
   `index.html`); the checks fail otherwise.
 - On phones the button shows only its icon, and the name beside the logo is hidden below 432px wide so the header
-  stays on one line.
+  stays on one line. Pages without search (the résumé viewer) keep the name.
+- Below 832px wide the section links (About, How I lead, Career, Projects) move to a second row of the header, which
+  scrolls sideways if they don't fit.
 
 **Search engines and AI assistants:** what they read besides the visible text is in four places. Keep them in step
 with the page when your title, employer or location changes:
