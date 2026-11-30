@@ -16,8 +16,8 @@ test('the home page shows about and Now, how I lead, career and projects', async
   await page.clock.setFixedTime(new Date('2027-07-01T12:00:00Z'));
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shayan Zafar Ahmad');
-  await expect(page.locator('[data-years-since="2012-04"]')).toHaveText(['15', '15']);
-  await expect(page.locator('[data-years-since="2019-06"]')).toHaveText(['8', '8']);
+  await expect(page.locator('[data-years-since="2012-04"]')).toHaveText(['15', '15', '15']);
+  await expect(page.locator('[data-years-since="2019-06"]')).toHaveText(['8', '8', '8']);
 
   const nav = page.getByRole('navigation', { name: 'Sections' });
   for (const [name, id] of [['About', 'about'], ['How I lead', 'how-i-lead'], ['Career', 'career'], ['Projects', 'projects']]) {

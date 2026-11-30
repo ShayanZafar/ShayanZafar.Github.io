@@ -20,7 +20,7 @@ for the owner to paste in. The agents in `.claude/agents/` check against this fi
 - Shayan has owned a budget and set engineering strategy, but has **not managed managers**: never say or imply it
   (no "managed managers", "leader of leaders", "managed team leads" as reports, "org of N teams under me").
 - **12 engineers** is the peak team size. Mention it once, in the MitraTech highlights, and nowhere else.
-- No vanity metrics: no counts of pull requests, commits, lines of code or stars.
+- No vanity metrics: no counts of pull requests, commits, lines of code, stars or agents.
 - Every figure or outcome must be one the owner has stated. Flag anything that can't be traced to them.
 
 ## Privacy and confidentiality
