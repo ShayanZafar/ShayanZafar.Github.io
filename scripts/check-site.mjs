@@ -296,7 +296,7 @@ function checkDiscovery() {
     const robots = read(ROBOTS);
     const blocked = robots.match(/^\s*Disallow:\s*\S.*$/im);
     if (blocked) error(ROBOTS, `blocks crawlers ("${blocked[0].trim()}"); keep pages out of search with <meta name="robots" content="noindex"> instead`);
-    if (!new RegExp(`^Sitemap: ${SITE_ORIGIN}${SITEMAP}$`, 'm').test(robots)) error(ROBOTS, `needs the line "Sitemap: ${SITE_ORIGIN}${SITEMAP}"`);
+    if (!robots.split(/\r?\n/).some((line) => line.trim() === `Sitemap: ${SITE_ORIGIN}${SITEMAP}`)) error(ROBOTS, `needs the line "Sitemap: ${SITE_ORIGIN}${SITEMAP}"`);
   }
 
   if (!exists(SITEMAP)) error(SITEMAP, 'is missing: it lists the pages for search engines');
