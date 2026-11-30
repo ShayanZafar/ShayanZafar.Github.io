@@ -100,6 +100,35 @@ test('the résumé link downloads the PDF, and the print layout renders to at mo
   expect(pages).toBeLessThanOrEqual(2);
 });
 
+test('the résumé viewer shows both pages, fits a phone in light and dark, and downloads the PDF and SVGs', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.hero__resume-view').click();
+  await expect(page).toHaveURL(/\/resume\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Résumé');
+
+  const pages = page.locator('.resume-page img');
+  await expect(pages).toHaveCount(2);
+  for (const img of await pages.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+  }
+
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download PDF' }).click()]);
+  expect(pdf.suggestedFilename()).toBe('Shayan_Zafar_Ahmad_Resume.pdf');
+  const [svg] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'SVG, page 2' }).click()]);
+  expect(svg.suggestedFilename()).toBe('Shayan_Zafar_Ahmad_Resume-page-2.svg');
+
+  // The page stays white paper in dark mode, and at phone width it fills the width without sideways scrolling.
+  const sheet = () => pages.first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await sheet()).toBe('rgb(255, 255, 255)');
+  await page.setViewportSize({ width: 375, height: 800 });
+  const box = await pages.first().boundingBox();
+  expect(box.width).toBeGreaterThan(300);
+  expect(box.height / box.width).toBeCloseTo(792 / 612, 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test('How I work shows its three parts and links back to the home page', async ({ page, site }) => {
   await page.goto('/how-i-work/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('How I work');

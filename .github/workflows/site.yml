@@ -153,6 +153,10 @@ jobs:
             echo "::warning file=$pdf::The résumé PDF is $pages pages (expected 2)"
           fi
 
+      - name: Make the résumé's SVG pages from the PDF
+        # One SVG per PDF page, shown by /resume/. Fails when that page shows a different number of pages than the PDF has.
+        run: node scripts/resume-svg.mjs
+
       - name: Assemble site
         run: |
           mkdir -p "$RUNNER_TEMP/site"

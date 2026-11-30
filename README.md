@@ -7,7 +7,7 @@ A fast, dependency-free static site (HTML, CSS, and a little JavaScript) hosted 
 No build step: what's in this repo is exactly what gets served.
 
 It's meant to complement LinkedIn, not repeat it: how I lead, what I build (pulled from GitHub), and a compact
-career summary. The full résumé lives in the downloadable PDF.
+career summary. The full résumé lives in the downloadable PDF, which `/resume/` also shows in the browser as SVG pages.
 
 ## What's here
 
@@ -15,12 +15,15 @@ career summary. The full résumé lives in the downloadable PDF.
 | --- | --- |
 | `index.html` | All page content: about and *Now*, how I lead, career, projects, contact. Skills and education are print-only (they appear in the PDF) |
 | `how-i-work/index.html` | "How I work": long-form engineering and management style, each point backed by an example (served at `/how-i-work/`) |
+| `resume/index.html` | The résumé in the browser: each PDF page as an SVG image that scales to the screen and can be zoomed or opened on its own, with PDF and SVG downloads (served at `/resume/`) |
 | `assets/css/styles.css` | Styles, including automatic dark mode and the print/PDF résumé layout |
 | `assets/js/main.js` | Small enhancements: auto-updating "years of experience", career highlight toggles, active nav link, GitHub commits and repo list (from the deploy's snapshot, or GitHub's API when that's stale) |
 | `assets/data/github.json` | Snapshot of the GitHub commits and repos shown under Projects, written by the Site workflow on every deploy and never committed (git-ignored); `main.js` calls GitHub's API only when it's over 12 hours old or missing |
 | `assets/img/shayan-zafar-ahmad.jpg` | Portrait used in the hero (600×600, face-centred crop, metadata stripped) |
 | `assets/img/og-image.png` | Link-preview image shown when the URL is shared on LinkedIn, Slack, etc. (1200×627) |
 | `assets/Shayan_Zafar_Ahmad_Resume.pdf` | Downloadable résumé, rebuilt from the page's print layout on every deploy |
+| `assets/Shayan_Zafar_Ahmad_Resume-page-N.svg` | One SVG per PDF page, made from the PDF by `scripts/resume-svg.mjs` on every deploy, on a white sheet so they read the same in dark mode |
+| `scripts/resume-svg.mjs` | Makes the SVG pages from the résumé PDF with `pdftocairo` (poppler-utils), and fails if `/resume/` shows a different number of pages than the PDF has (not deployed) |
 | `CLAUDE.md` | Claude Code's standing instructions for the site (rules, the definition of done, commands), loaded with every request and kept within 600 words (not deployed; see [Instructions for Claude](#instructions-for-claude)) |
 | `.claude/rules/` | Claude's rules for one area each, loaded only when Claude touches the files they're for: `resume-print.md` and `visit-statistics.md` (not deployed) |
 | `scripts/preview.cmd`, `scripts/preview.command`, `scripts/preview.sh` | Double-click (Windows, macOS) or run (Linux) to preview the site at http://localhost:4173 (not deployed) |
@@ -52,7 +55,7 @@ career summary. The full résumé lives in the downloadable PDF.
 All content lives in `index.html`. The "14 years" / "7 years" figures update themselves each year via
 `data-years-since="YYYY-MM"`, so they don't need manual edits.
 
-The résumé PDF rebuilds itself on every deploy, so the download always matches the page.
+The résumé PDF rebuilds itself on every deploy, so the download always matches the page, and the SVG pages on `/resume/` are remade from that PDF right after.
 
 **Booking link:** "Request an intro call" points to the Cal.com event `cal.com/shayan-zafar-ahmad/intro-call` (Google Meet, every booking needs your approval) in three places: the hero, the contact panel, and the How I work page.
 
@@ -94,10 +97,10 @@ Visits are counted with [GoatCounter](https://www.goatcounter.com/): anonymous a
 in each page's footer. The dashboard is at **https://shayanzafar.goatcounter.com** (sign-in required), and the unlisted
 page **https://shayanzafar.github.io/admin/** links to it.
 
-- **Page views:** the home page, How I work and the 404 page. A missing page is recorded as `404: /the-path`; open it
+- **Page views:** the home page, How I work, the résumé viewer and the 404 page. A missing page is recorded as `404: /the-path`; open it
   in the dashboard to see which site linked to it.
 - **Clicks**, listed in the dashboard as events: `request-intro-call` (hero, contact panel, How I work), `email`,
-  `linkedin`, `github`, `resume-pdf` and `site-repo`. Each link carries `data-goatcounter-click` (the event name)
+  `linkedin`, `github`, `resume-pdf`, `resume-svg` (SVG page downloads on `/resume/`) and `site-repo`. Each link carries `data-goatcounter-click` (the event name)
   and `data-goatcounter-title`. To count a new link, add both, reusing an existing name and title where it fits.
 - **Tagged links:** add `?ref=name` to any page address, e.g. `https://shayanzafar.github.io/?ref=acme`. Visits through
   it are listed under Referrers as "acme". Add `&campaign=name` as well to group links in the Campaigns panel. No
@@ -152,7 +155,8 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    or a check fails, the run shows a warning and the site deploys without the file, so browsers call the API instead.
 4. **Résumé PDF:** rebuilt from the page's print layout with headless Chrome, then verified: the name, section
    headings, dates and "T-SQL" must survive in the text layer, there must be no phone number, and it warns if the
-   PDF runs past 2 pages.
+   PDF runs past 2 pages. `scripts/resume-svg.mjs` then turns each page into an SVG for `/resume/`, and stops the
+   deploy if that page shows a different number of pages than the PDF has (add or remove a figure there).
 5. **Deploy:** publishes to GitHub Pages only if the checks and all three levels of tests pass.
 
 The daily run keeps the snapshot under a day old without a push. GitHub turns off scheduled runs in a repo that has
@@ -189,6 +193,8 @@ The PDF committed in the repo is only used for local preview. To refresh it loca
 "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf=assets/Shayan_Zafar_Ahmad_Resume.pdf http://localhost:4173/
 ```
 
+Then remake the SVG pages from it with `node scripts/resume-svg.mjs` (needs poppler-utils: `pdftocairo` and `pdfinfo`).
+
 ## Instructions for Claude
 
 Claude Code reads this repo's Markdown in two ways. Its instructions load by themselves: `CLAUDE.md` with every
@@ -198,7 +204,7 @@ procedures Claude follows when one is called for.
 
 | Rules file | Loads when Claude touches |
 | --- | --- |
-| `.claude/rules/resume-print.md` (the résumé PDF) | `index.html`, `assets/css/styles.css`, `assets/js/main.js` (Chrome runs it when the PDF is made), `.github/workflows/site.yml` |
+| `.claude/rules/resume-print.md` (the résumé PDF and its SVG pages) | `index.html`, `assets/css/styles.css`, `assets/js/main.js` (Chrome runs it when the PDF is made), `.github/workflows/site.yml`, `resume/index.html`, `scripts/resume-svg.mjs` |
 | `.claude/rules/visit-statistics.md` (GoatCounter, `/admin/`) | any page (`**/*.html`) |
 
 Long instructions get followed less carefully, so a rule that matters for one area goes in that area's rules file
