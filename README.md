@@ -122,6 +122,8 @@ with the page when your title, employer or location changes:
 - Each page's `<title>`, meta description and Open Graph tags.
 - The structured data (JSON-LD) in the `<head>` of `index.html`: a `ProfilePage` about a `Person` with your title,
   employer, location, the places you'll work (`hasOccupation` › `occupationLocation`), skills and profiles.
+  The other public pages each have a short one (`Article` for How I work and System design, `WebPage` for the
+  résumé) whose author or subject points to that `Person`, so search engines tie them together.
 - `llms.txt`, written in the first person like the site, with no year counts so it doesn't go stale.
 - `sitemap.xml`: a new public page goes in it (the checks fail otherwise).
 

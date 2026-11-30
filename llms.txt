@@ -2,9 +2,9 @@
 
 > Senior Software Engineering Manager in Richmond Hill, Ontario, in the Greater Toronto Area. I lead distributed engineering teams and bring AI-assisted development into how they build software.
 
-I've built software since 2012 and led engineering teams since 2019, in healthcare, sports betting, retail and HR software. At MitraTech I lead two distributed teams across India, the US and Mexico, own the budget for third-party libraries and AI coding tools, and help set engineering strategy. There I rebuilt the SDLC and led the engineering-wide move to AI-assisted development. Before that I managed a sportsbook API team at DraftKings that moved a betting monolith to event-driven Kafka microservices, and led teams at Staples Canada, LifeWorks (now TELUS Health) and Ontario Health. I'm hands-on in C#, .NET, T-SQL and TypeScript on Azure, and I build my own products with Claude Code.
+I’ve built software since 2012 and led engineering teams since 2019, in healthcare, sports betting, retail and HR software. At MitraTech I lead two distributed teams across India, the US and Mexico, own the budget for third-party libraries and AI coding tools, and help set engineering strategy. There I rebuilt the SDLC and led the engineering-wide move to AI-assisted development. Before that I managed a sportsbook API team at DraftKings that moved a betting monolith to event-driven Kafka microservices, and led teams at Staples Canada, LifeWorks (now TELUS Health) and Ontario Health. I’m hands-on in C#, .NET, T-SQL and TypeScript on Azure, and I build my own products with Claude Code.
 
-Systems I’ve worked on include eCTAS, the emergency triage system used in more than 100 Ontario hospitals, and the Ontario Renal Reporting System at Ontario Health; the sportsbook bet offers service and a real-time partner odds API at DraftKings; retail integrations on Azure Event Hubs, MongoDB and Cosmos DB at Staples Canada; pension administration portals at LifeWorks (now TELUS Health); and Dayforce Recruiting at Ceridian.
+Systems I’ve worked on include eCTAS, the emergency triage system used in more than 100 Ontario hospitals, and the Ontario Renal Reporting System at Ontario Health; the sportsbook markets and odds service and a real-time partner odds API at DraftKings; retail integrations on Azure Event Hubs, MongoDB and Cosmos DB at Staples Canada; pension administration portals at LifeWorks (now TELUS Health); and Dayforce Recruiting at Ceridian.
 
 ## Pages
 
@@ -12,7 +12,7 @@ Systems I’ve worked on include eCTAS, the emergency triage system used in more
 - [Résumé](https://shayanzafar.github.io/resume/): the two-page résumé in the browser
 - [Résumé PDF](https://shayanzafar.github.io/assets/Shayan_Zafar_Ahmad_Resume.pdf): the same résumé as a PDF with selectable text
 - [How I work](https://shayanzafar.github.io/how-i-work/): how I approach engineering and management, with examples
-- [System design](https://shayanzafar.github.io/system-design/): the architecture and trade-offs of the four products I'm building
+- [System design](https://shayanzafar.github.io/system-design/): the architecture and trade-offs of the four products I’m building
 
 ## Contact
 
