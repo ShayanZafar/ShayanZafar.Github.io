@@ -434,9 +434,9 @@ svg {
   }
 }
 
-/* With the search button there, the name beside the logo fits on one line from 27rem. */
+/* With the search button there, the name beside the logo fits on one line from 27rem. Pages without search keep it. */
 @media (max-width: 26.99rem) {
-  .js .brand__name {
+  .js .site-header__inner:has([data-search-toggle]) .brand__name {
     display: none;
   }
 }

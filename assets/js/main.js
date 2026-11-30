@@ -541,7 +541,11 @@
       searchToggle.setAttribute('aria-expanded', 'true');
       searchInput.focus();
       loadIndex();
-      if (searchInput.value) update();
+      // Reopened with an earlier query: select it, so typing starts a new search and Enter or the arrows reuse it.
+      if (searchInput.value) {
+        searchInput.select();
+        update();
+      }
     };
 
     const closePanel = (returnFocus) => {

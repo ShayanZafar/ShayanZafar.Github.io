@@ -92,7 +92,8 @@ The section stays hidden while no repo qualifies. The project card's "In active 
 
 **Site search:** the **Search** button in the header (or the `/` key) opens a field that suggests matching sections
 from both pages as you type. Up and down arrows move through the suggestions, Enter or a click goes to one, and
-Escape closes the list and then the search. It follows the WAI-ARIA combobox pattern. There's no server: the first
+Escape closes the list and then the search. Opened again, it shows the last search with the text selected, so typing
+starts a new one. It follows the WAI-ARIA combobox pattern. There's no server: the first
 time search opens, `main.js` builds an index in the browser from the page itself and fetches the other page once.
 
 - An entry is any element in `<main>` with an `id` and an `h1`–`h3` of its own (a section, a role, a principle, a

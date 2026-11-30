@@ -145,11 +145,12 @@ test('the arrow keys move through the suggestions, Enter goes to the chosen one 
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   assert.equal(document.activeElement, toggle);
 
-  // "/" opens it again with what was typed; ArrowDown reopens the list. Enter goes to a section on this page: the
+  // "/" opens it again with what was typed, selected so that typing replaces it; ArrowDown reopens the list. Enter goes to a section on this page: the
   // hash changes, the role's highlights open because the match is in them, and focus moves to its heading.
   document.body.dispatchEvent({ type: 'keydown', key: '/' });
   assert.equal(document.getElementById('site-search').hidden, false);
   await settle();
+  assert.deepEqual([input.selectionStart, input.selectionEnd], [0, 'kafka'.length]);
   await type(document, 'hiring');
   assert.equal(suggestions(document)[0].title, 'Engineering Manager');
   press(document, 'ArrowDown');
