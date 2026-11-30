@@ -129,7 +129,16 @@ const html = (rel) => {
   return htmlCache.get(rel);
 };
 
-const stripComments = (s) => s.replace(/<!--[\s\S]*?-->/g, '');
+/** Removes HTML comments, repeating until none are left so a removal can't join pieces into a new comment.
+ * An HTML comment also ends at `--!>`, and an unclosed one runs to the end of the file. */
+const stripComments = (s) => {
+  let before;
+  do {
+    before = s;
+    s = s.replace(/<!--[\s\S]*?--!?>/g, '').replace(/<!--[\s\S]*$/, '');
+  } while (s !== before);
+  return s;
+};
 const idsIn = (s) => [...stripComments(s).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 const attrs = (s, name) => [...stripComments(s).matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((m) => m[1]);
 const tags = (s, name) => stripComments(s).match(new RegExp(`<${name}\\b[^>]*>`, 'gi')) || [];
@@ -137,9 +146,9 @@ const tags = (s, name) => stripComments(s).match(new RegExp(`<${name}\\b[^>]*>`,
 /** The visible copy of a page: text content plus user-facing attributes, without code or markup. */
 const visibleText = (s) => {
   const withoutCode = stripComments(s)
-    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ');
+    .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' ')
+    .replace(/<svg\b[\s\S]*?<\/svg\b[^>]*>/gi, ' ');
   const userAttrs = [...withoutCode.matchAll(/\s(?:alt|aria-label|title|content)="([^"]*)"/g)].map((m) => m[1]);
   const text = withoutCode.replace(/<[^>]+>/g, ' ');
   return `${text} ${userAttrs.join(' ')}`.replace(/&amp;/g, '&').replace(/&[a-z]+;|&#\d+;/g, ' ').replace(/\s+/g, ' ');
