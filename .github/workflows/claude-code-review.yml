@@ -3,7 +3,7 @@
 # the CLAUDE_CODE_OAUTH_TOKEN secret (created with `claude setup-token`).
 # Drafts and pull requests from forks are skipped, and so are Dependabot's:
 # GitHub gives Dependabot-triggered runs no repository secrets, so the review
-# could not sign in anyway (the Tests/verify workflow still checks them). If the
+# could not sign in anyway (the Site workflow still checks them). If the
 # secret is missing or empty, the job logs a warning and finishes green instead
 # of failing. The review runs on Sonnet 5.5, a different model from the one that
 # usually writes the code, so their blind spots don't line up. To review again

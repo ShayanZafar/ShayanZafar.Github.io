@@ -1,10 +1,10 @@
 ---
 name: verify
 disable-model-invocation: true
-description: Run the site's checks (structure, links between pages, copy and privacy rules) and report only failures. A commit hook runs it before each commit; type /verify to run it yourself.
+description: Run the site's checks (structure, links between pages, copy and privacy rules) and report only failures. Run it before each commit, or type /verify.
 ---
 
-A commit hook runs this same check before every `git commit` and blocks the commit when it fails, so there is no need to run it before committing; run it directly while working, to check a step.
+Run it before every commit, and while working to check a step. CI runs the same check, so a failure skipped here fails the pull request.
 
 Run the site's check script from the repo root, showing only the end of the output:
 

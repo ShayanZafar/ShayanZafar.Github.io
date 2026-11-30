@@ -8,7 +8,8 @@ description: Run the site's three reviewers (profile-curator, system-design-revi
 1. Make sure the working tree is the latest `master` (or the branch being reviewed) and that
    `node scripts/check-site.mjs` passes; a failing check is the first finding.
 2. Launch the three agents in `.claude/agents/` in one message so they run in parallel: `profile-curator`,
-   `system-design-reviewer` and `discovery`. Pass a LinkedIn draft to profile-curator only if the owner gave one.
+   `system-design-reviewer` and `discovery`. Pass a LinkedIn draft to profile-curator only if the owner gave one. If the owner keeps private notes outside
+   the repo (names to avoid, audience), pass them to profile-curator and discovery in the prompt; never commit them.
 3. Merge their reports into one table, most important first: high (a rule in `.claude/rules/profile-content.md`
    broken, something sensitive, or a false impression), then medium, then low. Drop duplicates and settle
    conflicts between agents yourself, saying which way and why.

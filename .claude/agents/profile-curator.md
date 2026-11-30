@@ -16,14 +16,14 @@ first: it holds the owner's rules, and a breach of one is always a finding.
 
 ## What to look for
 
-1. **Rule breaches** from the rules file: title, managing managers, the 12-engineer figure, vanity metrics,
-   job-search signals, client or internal names, private-repo links.
+1. **Rule breaches** from the rules file: title, scope wider than the owner stated, the peak team size said
+   more than once, vanity metrics, availability wording, client or internal names, private-repo links.
 2. **Inconsistency**: dates, titles, employers, team sizes, technologies or outcomes that differ between the page,
    the print layout, `llms.txt`, JSON-LD and the LinkedIn draft.
 3. **Overstated or unbacked claims**: a figure or result with no source in the owner's own words, scope inflated
    by wording ("led the company's…" for one team's work), or a reader could draw a wrong inference.
 4. **Wording**: AI-sounding phrases, the same fact or phrasing repeated across sections, filler.
-5. **Gaps for the target reader** (an engineering-leadership hiring manager in the GTA or remote): a strength
+5. **Gaps for the target reader** (an engineering leader or technical reviewer skimming the page): a strength
    the owner has stated elsewhere on the site but that a skimming reader would miss.
 
 Don't review system design write-ups (system-design-reviewer does) or metadata for search (discovery does),

@@ -30,6 +30,7 @@ documentation, read when needed.
   placeholders; the banned phrases are in `scripts/check-site.mjs`.
 - When `styles.css` or `main.js` changes, bump the `?v=` date on their links in every page, together.
 - Never commit secrets or personal contact details beyond what the page already shows.
+- Commit messages and PR text are public: say what changed, never private reasons.
 
 ## Definition of done
 
@@ -52,4 +53,4 @@ documentation, read when needed.
   `--external` adds every external link; `--external-only` checks only those.
 - `node --test`: the unit and integration tests in `tests/unit/` and `tests/integration/` (CI runs them too).
   `tests/ui/run.sh`: the UI tests, as CI runs them (Playwright through `npx`).
-- `scripts/preview.cmd` (Windows), `scripts/preview.command` (macOS) or `scripts/preview.sh` (Linux): local preview at http://localhost:4173, the same as `python3 -m http.server 4173` (on Windows `py -3 -m http.server 4173`).
+- `scripts/preview.cmd` (Windows), `scripts/preview.command` (macOS) or `scripts/preview.sh` (Linux): local preview at http://localhost:4173, the same as `python3 -m http.server 4173`.
