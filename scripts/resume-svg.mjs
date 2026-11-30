@@ -44,8 +44,11 @@ export const tidyPage = (svg, title) => {
   return svg.slice(0, at) + head + rest;
 };
 
+/** `html` without its comments: the text outside each <!-- … --> pair, an unclosed one running to the end. */
+const withoutComments = (html) => html.split('<!--').map((part, i) => (i === 0 ? part : part.split('-->').slice(1).join('-->'))).join('');
+
 /** The page numbers resume/index.html shows, in order, from the SVG files its images load. */
-export const pagesShown = (html) => [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<img\b[^>]*\ssrc="[^"]*Resume-page-(\d+)\.svg"/g)]
+export const pagesShown = (html) => [...withoutComments(html).matchAll(/<img\b[^>]*\ssrc="[^"]*Resume-page-(\d+)\.svg"/g)]
   .map((m) => Number(m[1]));
 
 function main() {
