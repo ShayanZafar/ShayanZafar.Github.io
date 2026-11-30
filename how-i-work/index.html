@@ -45,6 +45,7 @@
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   </svg>
 
   <header class="site-header" id="site-header">
@@ -61,7 +62,24 @@
           <li><a href="/#projects">Projects</a></li>
         </ul>
       </nav>
+      <button class="site-search__toggle btn btn--ghost btn--sm" type="button" aria-expanded="false" aria-controls="site-search" aria-keyshortcuts="/" title="Search this site (press /)" data-search-toggle>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <span class="site-search__toggle-label">Search</span>
+      </button>
       <a class="btn btn--primary btn--sm" href="/#contact">Get in touch</a>
+    </div>
+    <!-- Site search: a combobox that suggests matching sections from every page as you type (main.js). -->
+    <div class="site-search" id="site-search" hidden>
+      <div class="container site-search__inner">
+        <label class="visually-hidden" for="site-search-input">Search this site</label>
+        <div class="site-search__field">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+          <input class="site-search__input" id="site-search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Search, e.g. Kafka or hiring">
+        </div>
+        <ul class="site-search__results" id="site-search-results" role="listbox" aria-label="Matching sections" hidden></ul>
+        <p class="site-search__empty" data-search-empty hidden></p>
+        <p class="visually-hidden" role="status" data-search-status></p>
+      </div>
     </div>
   </header>
 
@@ -102,7 +120,7 @@
           code, and on my own projects in Python. A few habits run through all of it.
         </p>
 
-        <div class="trait">
+        <div class="trait" id="build-in-phases">
           <h3 class="trait__title">I build in phases, and each phase has a check</h3>
           <p>
             I avoid big-bang releases. I break work into phases small enough to finish, define up front what proves
@@ -115,7 +133,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="traceable-numbers">
           <h3 class="trait__title">Every number should be traceable</h3>
           <p>
             If a system shows a number, I want to know where it came from and be able to rebuild it from source. When
@@ -129,7 +147,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="simple-proven-technology">
           <h3 class="trait__title">I choose simple, proven technology</h3>
           <p>
             Given two ways to build something, I choose the one the next engineer can understand and maintain.
@@ -140,7 +158,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="consistency-by-design">
           <h3 class="trait__title">Consistency is designed in, not retrofitted</h3>
           <p>
             Shared foundations, from design tokens to a branching strategy to a release calendar, are cheaper to agree
@@ -153,7 +171,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="start-from-the-users-question">
           <h3 class="trait__title">I start from the user’s question</h3>
           <p>
             Strong requirements start from a real user’s question, answered end to end.
@@ -165,7 +183,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="security-and-reliability">
           <h3 class="trait__title">Security and reliability are part of the feature</h3>
           <p>
             Uptime, observability and security debt belong on the same backlog as features, not after them.
@@ -187,7 +205,7 @@
           job as making good delivery the default, and helping people grow along the way.
         </p>
 
-        <div class="trait">
+        <div class="trait" id="predictable-delivery">
           <h3 class="trait__title">I make the delivery system predictable</h3>
           <p>
             Teams do their best work with a clear plan and a steady rhythm: a written technical plan, one release cycle,
@@ -199,7 +217,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="distributed-team-rhythms">
           <h3 class="trait__title">Distributed teams need deliberate rhythms</h3>
           <p>
             Across time zones, alignment doesn’t happen by accident; it has to be designed into the week.
@@ -210,7 +228,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="interviews-like-the-job">
           <h3 class="trait__title">Interviews should look like the job</h3>
           <p>
             I hire for how people actually work: how they read code, solve a problem and reason about a design.
@@ -222,7 +240,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="growth-is-part-of-the-job">
           <h3 class="trait__title">Growth is part of the job</h3>
           <p>
             I measure part of my success by the growth of the people on my team.
@@ -233,7 +251,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="engineering-in-business-terms">
           <h3 class="trait__title">I translate engineering into business terms</h3>
           <p>
             Executives need clear plans, costs and trade-offs they can act on.
@@ -244,7 +262,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="in-a-crisis">
           <h3 class="trait__title">In a crisis, narrow the focus</h3>
           <p>
             When the stakes rise, I focus the team on what matters most and keep critical systems running.
@@ -265,7 +283,7 @@
           scale it.
         </p>
 
-        <div class="trait">
+        <div class="trait" id="ai-at-work">
           <h3 class="trait__title">At work</h3>
           <p>
             At MitraTech I led engineering-wide adoption: procuring licences, setting guardrails and best practices,
@@ -274,7 +292,7 @@
           </p>
         </div>
 
-        <div class="trait">
+        <div class="trait" id="ai-in-my-own-work">
           <h3 class="trait__title">In my own work</h3>
           <p>
             On my own projects I use Claude Code the way I’d want a team to use it. Each repo has written rules and a

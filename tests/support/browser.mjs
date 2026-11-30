@@ -1,5 +1,6 @@
 // Runs the site's scripts in Node the way a browser would, with stand-ins for what they reach outside the page:
-// a mini-dom document, a fixed clock, fetch (GitHub's API and the snapshot), location and localStorage. Test
+// a mini-dom document, a fixed clock, fetch (GitHub's API, the snapshot and the other pages), DOMParser, location
+// and localStorage. Test
 // tooling only: never deployed (the Site workflow leaves tests/ out).
 
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,10 @@ const fixedClock = (now) => {
   };
 };
 
-/** A fetch stand-in. `routes` maps a URL to a JSON body, a { status, body } answer, or an Error (the network fails). */
+/**
+ * A fetch stand-in. `routes` maps a URL to a body (JSON, or a string such as a page's HTML), a { status, body } answer,
+ * or an Error (the network fails).
+ */
 export const fetchStandIn = (routes = {}) => {
   const calls = [];
   const fetch = async (url) => {
@@ -36,7 +40,12 @@ export const fetchStandIn = (routes = {}) => {
     const answer = routes[url];
     if (answer === undefined || answer instanceof Error) throw answer ?? new TypeError(`Failed to fetch ${url} (no stand-in)`);
     const { status, body } = answer && typeof answer === 'object' && 'status' in answer ? answer : { status: 200, body: answer };
-    return { ok: status >= 200 && status < 300, status, json: async () => structuredClone(body) };
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      json: async () => structuredClone(body),
+      text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
+    };
   };
   return { fetch, calls };
 };
@@ -48,7 +57,8 @@ export const settle = async () => {
 
 /**
  * Runs `source` against the page `html` and returns the document and the stand-ins.
- * Options: now (the clock), routes (for fetch), location ({ hostname, pathname }), storage (localStorage's items, or
+ * Options: now (the clock), routes (for fetch), location ({ hostname, pathname, hash }; location.assign(url) is
+ * recorded as location.assigned), storage (localStorage's items, or
  * 'blocked'), intersectionObserver (true to provide one that the test drives).
  */
 export function runScript(source, html, { now = '2026-10-18T12:00:00Z', routes = {}, location = {}, storage = {}, intersectionObserver = false } = {}) {
@@ -69,7 +79,8 @@ export function runScript(source, html, { now = '2026-10-18T12:00:00Z', routes =
     Date: fixedClock(now),
     console,
     scrollY: 0,
-    location: { hostname: '127.0.0.1', pathname: '/', ...location },
+    location: { hostname: '127.0.0.1', pathname: '/', hash: '', assign(url) { this.assigned = url; }, ...location },
+    DOMParser: class { parseFromString(html) { return parseHTML(html); } },
     localStorage: {
       getItem: guard((key) => (items.has(key) ? items.get(key) : null)),
       setItem: guard((key, value) => items.set(key, String(value))),

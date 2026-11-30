@@ -205,3 +205,59 @@ test('/admin/ links to the dashboard and shows whether this browser is counted',
   expect(site.external.filter((url) => ['gc.zgo.at', 'shayanzafar.goatcounter.com'].includes(new URL(url).hostname))).toEqual([]);
   expect(site.counts).toEqual([]);
 });
+
+test('site search suggests sections from every page as you type, and goes to the one picked by keyboard or mouse', async ({ page }) => {
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Search' });
+  const box = page.getByRole('combobox', { name: 'Search this site' });
+  const list = page.getByRole('listbox', { name: 'Matching sections' });
+  await expect(box).toBeHidden();
+
+  // "/" opens it with focus in the field; suggestions follow what's typed.
+  await page.keyboard.press('/');
+  await expect(box).toBeFocused();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await box.pressSequentially('kafka');
+  await expect(list).toBeVisible();
+  await expect(box).toHaveAttribute('aria-expanded', 'true');
+  await expect(list.getByRole('option').first()).toContainText('Sportsbook APIs');
+  await expect(page.getByRole('status')).toHaveText(/^\d+ match(es)?\. Use the up and down arrow keys/);
+
+  // Down arrow and Enter go to the section on this page; focus moves to its heading.
+  await page.keyboard.press('ArrowDown');
+  await expect(box).toHaveAttribute('aria-activedescendant', 'site-search-option-0');
+  await expect(list.getByRole('option', { selected: true })).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#role-draftkings$/);
+  await expect(page.locator('#role-draftkings')).toBeInViewport();
+  await expect(page.locator('#role-draftkings h3')).toBeFocused();
+  await expect(box).toBeHidden();
+
+  // Escape closes the list, then search, with focus back on the button.
+  await button.click();
+  await box.fill('hiring');
+  await expect(list).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(button).toBeFocused();
+
+  // A suggestion from How I work, picked with the mouse, opens that page at the section.
+  await button.click();
+  await box.fill('interviews');
+  await list.getByRole('option', { name: /Interviews should look like the job/ }).click();
+  await expect(page).toHaveURL(/\/how-i-work\/#interviews-like-the-job$/);
+  await expect(page.locator('#interviews-like-the-job')).toBeInViewport();
+
+  // It fits a phone in light and dark, with no sideways scrolling.
+  await page.setViewportSize({ width: 375, height: 800 });
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    if (await box.isHidden()) await button.click();
+    await box.fill('lead');
+    await expect(list).toBeVisible();
+    await expect(list.getByRole('option').first()).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  }
+});

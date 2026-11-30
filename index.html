@@ -70,6 +70,7 @@
     <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
     <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   </svg>
 
   <header class="site-header" id="site-header">
@@ -86,7 +87,24 @@
           <li><a href="#projects">Projects</a></li>
         </ul>
       </nav>
+      <button class="site-search__toggle btn btn--ghost btn--sm" type="button" aria-expanded="false" aria-controls="site-search" aria-keyshortcuts="/" title="Search this site (press /)" data-search-toggle>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <span class="site-search__toggle-label">Search</span>
+      </button>
       <a class="btn btn--primary btn--sm" href="#contact">Get in touch</a>
+    </div>
+    <!-- Site search: a combobox that suggests matching sections from every page as you type (main.js). -->
+    <div class="site-search" id="site-search" hidden>
+      <div class="container site-search__inner">
+        <label class="visually-hidden" for="site-search-input">Search this site</label>
+        <div class="site-search__field">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+          <input class="site-search__input" id="site-search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Search, e.g. Kafka or hiring">
+        </div>
+        <ul class="site-search__results" id="site-search-results" role="listbox" aria-label="Matching sections" hidden></ul>
+        <p class="site-search__empty" data-search-empty hidden></p>
+        <p class="visually-hidden" role="status" data-search-status></p>
+      </div>
     </div>
   </header>
 
@@ -275,37 +293,37 @@
         </header>
         <div class="section__body">
           <ol class="principles">
-            <li class="principle">
+            <li class="principle" id="front-load-the-risk">
               <span class="principle__num" aria-hidden="true">01</span>
               <h3 class="principle__title">Front-load the risk</h3>
               <p class="principle__text">Plan the hard parts before anyone writes code, so surprises surface in design review instead of in production.</p>
               <p class="principle__proof"><span class="principle__label">In practice</span> Rebuilt MitraTech’s SDLC around technical planning and best-practice CI/CD.</p>
             </li>
-            <li class="principle">
+            <li class="principle" id="make-delivery-predictable">
               <span class="principle__num" aria-hidden="true">02</span>
               <h3 class="principle__title">Make delivery predictable</h3>
               <p class="principle__text">Steady, predictable releases beat last-minute pushes. Teams do their best work when shipping is routine.</p>
               <p class="principle__proof"><span class="principle__label">In practice</span> Replaced a conflicting multi-team release schedule with one monthly cycle; added isolated load and performance testing at DraftKings.</p>
             </li>
-            <li class="principle">
+            <li class="principle" id="design-for-distributed-teams">
               <span class="principle__num" aria-hidden="true">03</span>
               <h3 class="principle__title">Design for distributed teams</h3>
               <p class="principle__text">Time zones are a design constraint. Build the team’s rhythms around them.</p>
               <p class="principle__proof"><span class="principle__label">In practice</span> Twelve engineers across India, US East/West and Mexico, aligned by a cross-time-zone technical sync.</p>
             </li>
-            <li class="principle">
+            <li class="principle" id="hire-for-judgment">
               <span class="principle__num" aria-hidden="true">04</span>
               <h3 class="principle__title">Hire for judgment, then grow people</h3>
               <p class="principle__text">Interview the way the work is actually done, then give people room to grow into bigger roles.</p>
               <p class="principle__proof"><span class="principle__label">In practice</span> Hiring built on code review, coding exercises and technical design; promoted an intermediate developer to senior and a lead to manager.</p>
             </li>
-            <li class="principle">
+            <li class="principle" id="adopt-ai-with-guardrails">
               <span class="principle__num" aria-hidden="true">05</span>
               <h3 class="principle__title">Adopt AI with guardrails</h3>
               <p class="principle__text">Prove the value, set the rules, then scale it across the team.</p>
               <p class="principle__proof"><span class="principle__label">In practice</span> Led engineering-wide adoption of GitHub Copilot and Devin, with licensing, guardrails, code-scanning metrics and proofs of concept.</p>
             </li>
-            <li class="principle">
+            <li class="principle" id="stay-close-to-the-code">
               <span class="principle__num" aria-hidden="true">06</span>
               <h3 class="principle__title">Stay close to the code</h3>
               <p class="principle__text">I lead engineers better when I still build.</p>
@@ -337,7 +355,7 @@
         </header>
         <div class="section__body">
           <ol class="timeline">
-            <li class="role is-current">
+            <li class="role is-current" id="role-mitratech">
               <div class="role__header">
                 <h3 class="role__title">Senior Software Engineering Manager</h3>
                 <p class="role__dates"><time datetime="2024-09">Sep 2024</time> – Present</p>
@@ -364,7 +382,7 @@
               </ul>
             </li>
 
-            <li class="role">
+            <li class="role" id="role-draftkings">
               <div class="role__header">
                 <h3 class="role__title">Software Engineering Manager, Sportsbook APIs</h3>
                 <p class="role__dates"><time datetime="2022-09">Sep 2022</time> – <time datetime="2024-09">Sep 2024</time></p>
@@ -389,7 +407,7 @@
               </ul>
             </li>
 
-            <li class="role">
+            <li class="role" id="role-staples-canada">
               <div class="role__header">
                 <h3 class="role__title">Software Engineering Manager</h3>
                 <p class="role__dates"><time datetime="2022-01">Jan 2022</time> – <time datetime="2022-09">Sep 2022</time></p>
@@ -411,7 +429,7 @@
               </ul>
             </li>
 
-            <li class="role">
+            <li class="role" id="role-lifeworks">
               <div class="role__header">
                 <h3 class="role__title">Software Development Team Lead</h3>
                 <p class="role__dates"><time datetime="2021-05">May 2021</time> – <time datetime="2022-01">Jan 2022</time></p>
@@ -432,7 +450,7 @@
               </ul>
             </li>
 
-            <li class="role">
+            <li class="role" id="role-ontario-health">
               <div class="role__header">
                 <h3 class="role__title">Software Development Team Lead</h3>
                 <p class="role__dates"><time datetime="2019-06">Jun 2019</time> – <time datetime="2021-05">May 2021</time></p>
@@ -455,7 +473,7 @@
               </ul>
             </li>
 
-            <li class="role">
+            <li class="role" id="role-ceridian-hcm">
               <div class="role__header">
                 <h3 class="role__title">Software Developer</h3>
                 <p class="role__dates"><time datetime="2016-01">Jan 2016</time> – <time datetime="2019-06">Jun 2019</time></p>
@@ -476,7 +494,7 @@
               </ul>
             </li>
 
-            <li class="role role--earlier">
+            <li class="role role--earlier" id="earlier-roles">
               <div class="role__header">
                 <h3 class="role__title">Earlier roles</h3>
                 <p class="role__dates"><time datetime="2012-04">2012</time> – <time datetime="2015-11">2015</time></p>
@@ -509,7 +527,7 @@
           <p class="section__intro">What I’m building outside work, and how.</p>
         </header>
         <div class="section__body">
-          <article class="project" aria-labelledby="sdlc-title">
+          <article class="project" aria-labelledby="sdlc-title" id="ai-agents">
             <div class="project__body">
               <div class="project__meta">
                 <span class="project__kind" data-gh-kind="ShayanZafar/ShayanZafar.Github.io">Personal projects · In active development</span>
@@ -556,7 +574,7 @@
                     Recent commits to this site
                     <span class="live-badge" data-gh-source hidden></span>
                   </h4>
-                  <ol class="commits" data-gh-commits="ShayanZafar/ShayanZafar.Github.io">
+                  <ol class="commits" data-search-skip data-gh-commits="ShayanZafar/ShayanZafar.Github.io">
                     <li><a href="https://github.com/ShayanZafar/ShayanZafar.Github.io/commit/b359576d2f7df8dcf06f0a782a8194d3aee8b880"><time datetime="2026-10-18T22:40:33Z">Oct 18</time><span>Instructions point at the README section a change touches; résumé rule covers main.js</span></a></li>
                     <li><a href="https://github.com/ShayanZafar/ShayanZafar.Github.io/commit/cdf9b2b8f2e753b5c006e0ccbd5b270799dd12fa"><time datetime="2026-10-18T11:36:35Z">Oct 18</time><span>Tests match links by host name, not by a substring of the URL</span></a></li>
                     <li><a href="https://github.com/ShayanZafar/ShayanZafar.Github.io/commit/a56ab1dcfbc1763299209a663c947b062e624c50"><time datetime="2026-10-18T11:30:47Z">Oct 18</time><span>UI tests for every core flow, run on every pull request before any deploy</span></a></li>
@@ -579,7 +597,7 @@
           </article>
 
           <div class="mini-projects">
-            <article class="mini-project">
+            <article class="mini-project" id="proximity">
               <p class="project__kind">Map app · Toronto</p>
               <h3 class="mini-project__title">Proximity</h3>
               <p class="mini-project__text">
@@ -587,7 +605,7 @@
                 and public event listings, updated every six hours. Next.js, Postgres with PostGIS and MapLibre.
               </p>
             </article>
-            <article class="mini-project">
+            <article class="mini-project" id="cookery">
               <p class="project__kind">Cookbook</p>
               <h3 class="mini-project__title">Cookery</h3>
               <p class="mini-project__text">
@@ -596,7 +614,7 @@
                 second model as a fallback and a daily spending cap. React and Supabase.
               </p>
             </article>
-            <article class="mini-project">
+            <article class="mini-project" id="corpus">
               <p class="project__kind">Health encyclopedia</p>
               <h3 class="mini-project__title">Corpus</h3>
               <p class="mini-project__text">
@@ -605,7 +623,7 @@
                 any source that has since been corrected or retracted. React and three.js.
               </p>
             </article>
-            <article class="mini-project">
+            <article class="mini-project" id="thirteenf">
               <p class="project__kind">Data app</p>
               <h3 class="mini-project__title">ThirteenF</h3>
               <p class="mini-project__text">
@@ -613,7 +631,7 @@
                 the SEC’s 13F filings. Its numbers are checked against published figures. Python, DuckDB and FastAPI.
               </p>
             </article>
-            <article class="mini-project">
+            <article class="mini-project" id="this-site">
               <p class="project__kind">This site · 2026</p>
               <h3 class="mini-project__title">shayanzafar.github.io</h3>
               <p class="mini-project__text">
@@ -624,7 +642,7 @@
                 <a href="https://github.com/ShayanZafar/ShayanZafar.Github.io" target="_blank" rel="noopener">View source<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
               </p>
             </article>
-            <article class="mini-project">
+            <article class="mini-project" id="webvtt-parser">
               <p class="project__kind">Open source · 2013</p>
               <h3 class="mini-project__title">WebVTT parser</h3>
               <p class="mini-project__text">
@@ -642,7 +660,7 @@
           <!-- Filled in from GitHub (the snapshot published with the site, or the API when that's over 12 hours old):
                own public repos (never forks, or archived ones) pushed in the last data-gh-days days, plus any tagged
                "portfolio". Tag a repo "hide-from-site" to leave it out. -->
-          <div class="more-repos" data-gh-repos-block hidden>
+          <div class="more-repos" data-search-skip data-gh-repos-block hidden>
             <h3 class="mini-heading">More on GitHub <span class="live-badge" data-gh-source hidden></span></h3>
             <ul class="repos" data-gh-repos="ShayanZafar" data-gh-exclude="ShayanZafar.Github.io, ThirteenF, CImg" data-gh-days="365" data-gh-max="6"></ul>
           </div>
