@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The public pages and the résumé PDF. scripts/check-site.mjs checks this list against the pages. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://shayanzafar.github.io/</loc></url>
+  <url><loc>https://shayanzafar.github.io/resume/</loc></url>
+  <url><loc>https://shayanzafar.github.io/how-i-work/</loc></url>
+  <url><loc>https://shayanzafar.github.io/assets/Shayan_Zafar_Ahmad_Resume.pdf</loc></url>
+</urlset>
