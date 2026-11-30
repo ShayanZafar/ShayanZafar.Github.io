@@ -85,6 +85,13 @@ const SNAPSHOT_FIELDS = {
   },
 };
 
+// What search engines and AI assistants read besides the pages: robots.txt lets every crawler in and names the
+// sitemap; the sitemap lists every indexable page (its canonical address) and the résumé PDF; llms.txt is a short
+// Markdown summary whose links must lead somewhere. Structured data (JSON-LD) must parse.
+const ROBOTS = 'robots.txt';
+const SITEMAP = 'sitemap.xml';
+const LLMS_TXT = 'llms.txt';
+
 // The core flows and the tests that cover each at every level; see checkCoreFlows().
 const CORE_FLOWS = 'docs/core-flows.md';
 const CORE_FLOW_COLUMNS = ['Flow', 'Unit', 'Integration', 'UI'];
@@ -261,11 +268,53 @@ function checkAssets() {
     }
   }
 
-  for (const file of ['assets/js/main.js', 'README.md', GITHUB_SNAPSHOT]) {
+  for (const file of ['assets/js/main.js', 'README.md', GITHUB_SNAPSHOT, LLMS_TXT]) {
     if (!exists(file)) continue;
     for (const { name, re } of PRIVACY_PATTERNS) {
       const hit = read(file).match(re);
       if (hit) error(file, `possible ${name}: "${hit[0]}"`);
+    }
+  }
+}
+
+/** robots.txt, sitemap.xml, llms.txt, canonical addresses and structured data; see ROBOTS above. */
+function checkDiscovery() {
+  const indexable = PAGES.filter((page) => exists(page) && !/<meta name="robots" content="[^"]*noindex/.test(html(page)));
+  const canonicalOf = (page) => SITE_ORIGIN + page.replace(/(^|\/)index\.html$/, '$1');
+
+  for (const page of PAGES.filter(exists)) {
+    const s = stripComments(html(page));
+    const canonical = (s.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
+    if (indexable.includes(page) && canonical !== canonicalOf(page)) error(page, `needs <link rel="canonical" href="${canonicalOf(page)}">`);
+    for (const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      try { JSON.parse(m[1]); } catch (e) { error(page, `structured data (JSON-LD) is not valid JSON: ${e.message}`); }
+    }
+  }
+
+  if (!exists(ROBOTS)) error(ROBOTS, 'is missing: it lets crawlers in and names the sitemap');
+  else {
+    const robots = read(ROBOTS);
+    const blocked = robots.match(/^\s*Disallow:\s*\S.*$/im);
+    if (blocked) error(ROBOTS, `blocks crawlers ("${blocked[0].trim()}"); keep pages out of search with <meta name="robots" content="noindex"> instead`);
+    if (!new RegExp(`^Sitemap: ${SITE_ORIGIN}${SITEMAP}$`, 'm').test(robots)) error(ROBOTS, `needs the line "Sitemap: ${SITE_ORIGIN}${SITEMAP}"`);
+  }
+
+  if (!exists(SITEMAP)) error(SITEMAP, 'is missing: it lists the pages for search engines');
+  else {
+    const listed = [...stripComments(read(SITEMAP)).matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+    const expected = [...indexable.map(canonicalOf), SITE_ORIGIN + RESUME_PDF];
+    for (const url of expected) if (!listed.includes(url)) error(SITEMAP, `is missing ${url}`);
+    for (const url of listed) if (!expected.includes(url)) error(SITEMAP, `lists ${url}, which is not an indexable page or the résumé PDF`);
+  }
+
+  if (!exists(LLMS_TXT)) error(LLMS_TXT, 'is missing: it summarizes the site for AI assistants');
+  else {
+    const text = read(LLMS_TXT);
+    if (!/^# \S/.test(text)) error(LLMS_TXT, 'must start with a "# Name" heading');
+    if (!/^> \S/m.test(text)) error(LLMS_TXT, 'needs a one-paragraph "> " summary under the heading');
+    for (const [, url] of text.matchAll(/\]\((https?:[^)\s]+)\)/g)) {
+      const target = resolveLocal('index.html', url);
+      if (target && !exists(target.file)) error(LLMS_TXT, `broken link: ${url} (no file ${target.file})`);
     }
   }
 }
@@ -504,7 +553,7 @@ async function checkExternalLinks() {
 const started = Date.now();
 const summaries = [];
 if (CHECK_INTERNAL) {
-  checkPages(); checkAssets(); checkSearch(); checkGitHubSnapshot(); checkNotDeployed(); checkTestsRun(repoFiles().files);
+  checkPages(); checkAssets(); checkDiscovery(); checkSearch(); checkGitHubSnapshot(); checkNotDeployed(); checkTestsRun(repoFiles().files);
   summaries.push(checkCoreFlows(), checkInstructionFiles());
 }
 const externalCount = CHECK_EXTERNAL ? await checkExternalLinks() : 0;

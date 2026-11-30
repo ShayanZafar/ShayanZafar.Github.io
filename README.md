@@ -27,7 +27,7 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | `CLAUDE.md` | Claude Code's standing instructions for the site (rules, the definition of done, commands), loaded with every request and kept within 600 words (not deployed; see [Instructions for Claude](#instructions-for-claude)) |
 | `.claude/rules/` | Claude's rules for one area each, loaded only when Claude touches the files they're for: `resume-print.md` and `visit-statistics.md` (not deployed) |
 | `scripts/preview.cmd`, `scripts/preview.command`, `scripts/preview.sh` | Double-click (Windows, macOS) or run (Linux) to preview the site at http://localhost:4173 (not deployed) |
-| `scripts/check-site.mjs` | Site checks (links, structure, copy and privacy rules, site search, the GitHub snapshot, the core-flows map, what isn't deployed, that the tests run, Claude's instruction files), run locally and on every push |
+| `scripts/check-site.mjs` | Site checks (links, structure, copy and privacy rules, robots.txt, the sitemap, llms.txt and structured data, site search, the GitHub snapshot, the core-flows map, what isn't deployed, that the tests run, Claude's instruction files), run locally and on every push |
 | `scripts/instruction-files.mjs` | The pure parts of the check of Claude's instruction files (word counts, `paths` globs), used by `check-site.mjs` and unit-tested (not deployed) |
 | `tests/unit/` | Unit tests: one module each (`main.js`, its site search in `search.test.mjs`, a page's own script, the print layout, the checks' `instruction-files.mjs`), with no network. Run with `node --test` (Node's built-in test runner, no packages) locally and on every push and pull request (not deployed) |
 | `tests/integration/` | Integration tests: `main.js` on the real pages, the pages with the stylesheet, the résumé PDF and each other, GitHub's API and the snapshot played by stand-ins. Run with `node --test` like the unit tests (not deployed) |
@@ -45,6 +45,9 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | `.github/pull_request_template.md` | The checklist every pull request starts from |
 | `.claude/skills/verify/SKILL.md` | The `verify` skill: Claude runs `scripts/check-site.mjs` before each commit (not deployed) |
 | `.claude/skills/backlog/SKILL.md` | The `backlog` skill: how Claude files, triages and works the `debt` and `decision` issues (not deployed) |
+| `robots.txt` | Lets every crawler in, search engines and AI assistants alike, and points them to the sitemap |
+| `sitemap.xml` | The public pages and the résumé PDF, for search engines |
+| `llms.txt` | A short Markdown summary of who you are, where you work and the main pages, for AI assistants ([llmstxt.org](https://llmstxt.org/)) |
 | `favicon.svg`, `apple-touch-icon.png` | Browser tab and home-screen icons |
 | `404.html` | Custom "page not found" page; counts the missing address so broken inbound links show up in the statistics |
 | `admin/index.html` | Unlisted "Site statistics" page for you: a link to the GoatCounter dashboard and the switch that stops counting your own visits (not linked from the site, `noindex`, never counted) |
@@ -103,6 +106,20 @@ time search opens, `main.js` builds an index in the browser from the page itself
 - On phones the button shows only its icon, and the name beside the logo is hidden below 432px wide so the header
   stays on one line.
 
+**Search engines and AI assistants:** what they read besides the visible text is in four places. Keep them in step
+with the page when your title, employer or location changes:
+
+- Each page's `<title>`, meta description and Open Graph tags.
+- The structured data (JSON-LD) in the `<head>` of `index.html`: a `ProfilePage` about a `Person` with your title,
+  employer, location, the places you'll work (`hasOccupation` › `occupationLocation`), skills and profiles.
+- `llms.txt`, written in the first person like the site, with no year counts so it doesn't go stale.
+- `sitemap.xml`: a new public page goes in it (the checks fail otherwise).
+
+The Greater Toronto Area cities you're open to are named once in the visible copy, in the contact panel; repeating them
+elsewhere would read as keyword stuffing, which search engines penalize. What helps most happens off the site: verify
+it in Google Search Console and Bing Webmaster Tools and submit the sitemap there, and keep LinkedIn's location, headline
+and Open to Work settings in line with the site, since search engines and AI assistants weigh LinkedIn heavily.
+
 **Caching:** GitHub Pages lets browsers cache files for 10 minutes. When you change `styles.css` or `main.js`,
 bump the `?v=` date on their links in every page so returning visitors don't get new HTML with old CSS. The checks
 fail if the versions differ between pages.
@@ -147,7 +164,10 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    duplicate ids; images have alt text; new-tab links are safe; `?v=` asset versions match across pages; and the
    site's own rules: no phone number or postal code, and no casual or placeholder wording. Visit statistics: every
    public page loads GoatCounter once and shows the footer notice, click events are named consistently, and
-   `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). Site search: each page with
+   `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). Search engines and AI assistants:
+   each indexable page has its canonical address, structured data parses as JSON, `robots.txt` blocks nothing and
+   names the sitemap, `sitemap.xml` lists exactly the indexable pages and the résumé PDF, and `llms.txt` has its
+   heading, its summary and no broken links to the site. Site search: each page with
    content has the search in its header and is listed in `main.js`'s `SEARCH_PAGES`. GitHub snapshot: `main.js` and the
    workflow use the same path, and a snapshot, when there is one, has the fields `main.js` reads, a list for every
    `data-gh-commits` repo, and no phone number or postal code. Core flows: every flow in `docs/core-flows.md` names
