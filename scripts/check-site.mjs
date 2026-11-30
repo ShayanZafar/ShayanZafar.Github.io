@@ -21,9 +21,13 @@ const CHECK_EXTERNAL = argv.includes('--external') || argv.includes('--external-
 const CHECK_INTERNAL = !argv.includes('--external-only');
 
 const SITE_ORIGIN = 'https://shayanzafar.github.io/';
-const PAGES = ['index.html', 'how-i-work/index.html', '404.html', 'admin/index.html'];
-const PAGES_NEEDING_DESCRIPTION = ['index.html', 'how-i-work/index.html'];
+const PAGES = ['index.html', 'how-i-work/index.html', 'resume/index.html', '404.html', 'admin/index.html'];
+const PAGES_NEEDING_DESCRIPTION = ['index.html', 'how-i-work/index.html', 'resume/index.html'];
 const RESUME_PDF = 'assets/Shayan_Zafar_Ahmad_Resume.pdf';
+// The résumé as SVG, one file per PDF page, made from the PDF by scripts/resume-svg.mjs (the Site workflow reruns it
+// after each PDF render). The viewer page shows every page and offers each for download.
+const RESUME_VIEWER = 'resume/index.html';
+const RESUME_SVG_STEP = 'run: node scripts/resume-svg.mjs';
 const OG_IMAGE = { path: 'assets/img/og-image.png', width: 1200, height: 627 };
 
 // Visit statistics: GoatCounter runs on every public page. The owner's page is unlisted and never counted.
@@ -241,6 +245,8 @@ function checkAssets() {
   if (!exists(RESUME_PDF)) error(RESUME_PDF, 'résumé PDF is missing');
   else if (statSync(join(ROOT, RESUME_PDF)).size < 20_000) error(RESUME_PDF, 'résumé PDF looks too small to be complete');
 
+  checkResumeSvg();
+
   if (!exists(OG_IMAGE.path)) {
     error(OG_IMAGE.path, 'link-preview image is missing');
   } else {
@@ -258,6 +264,27 @@ function checkAssets() {
       const hit = read(file).match(re);
       if (hit) error(file, `possible ${name}: "${hit[0]}"`);
     }
+  }
+}
+
+/** Each page the résumé viewer shows is a letter-size SVG on a white sheet, linked for download; the workflow remakes them. */
+function checkResumeSvg() {
+  if (!exists(RESUME_VIEWER)) return;
+  const s = stripComments(html(RESUME_VIEWER));
+  const shown = [...s.matchAll(/<img\b[^>]*\ssrc="([^"]*Resume-page-(\d+)\.svg)"/g)];
+  if (!shown.length) error(RESUME_VIEWER, 'shows no résumé pages (img src="…Resume-page-N.svg")');
+  shown.forEach(([, src, n], i) => {
+    if (Number(n) !== i + 1) error(RESUME_VIEWER, `the résumé pages must be shown in order: image ${i + 1} is page ${n}`);
+    const file = resolveLocal(RESUME_VIEWER, src)?.file;
+    if (!file || !exists(file)) return; // reported as a broken link
+    const svg = read(file);
+    if (!/^(<\?xml[^>]*>\s*)?<svg\b[^>]*viewBox="0 0 612 792"/.test(svg)) error(file, 'should be a letter-size SVG page (viewBox="0 0 612 792"): remake it with node scripts/resume-svg.mjs');
+    else if (!/<rect x="0" y="0" width="612" height="792" fill="#ffffff"\/>/.test(svg)) error(file, 'needs its white sheet, so it reads on dark screens: remake it with node scripts/resume-svg.mjs');
+    const download = tags(s, 'a').some((a) => a.includes(`href="${src}"`) && /\sdownload[\s>]/.test(a));
+    if (!download) error(RESUME_VIEWER, `offers no download of ${src}`);
+  });
+  if (exists(SITE_WORKFLOW) && !withoutLineComments(read(SITE_WORKFLOW)).includes(RESUME_SVG_STEP)) {
+    error(SITE_WORKFLOW, `must remake the résumé SVGs after rendering the PDF (${RESUME_SVG_STEP})`);
   }
 }
 

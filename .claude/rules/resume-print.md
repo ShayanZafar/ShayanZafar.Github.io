@@ -4,6 +4,8 @@ paths:
   - "assets/css/styles.css"
   - "assets/js/main.js"
   - ".github/workflows/site.yml"
+  - "resume/index.html"
+  - "scripts/resume-svg.mjs"
 ---
 
 # The résumé PDF
@@ -13,3 +15,5 @@ paths:
   keep the text the workflow looks for (name, section headings, dates, "T-SQL") and stay at 2 pages.
 - Preview a change that touches the résumé in print preview too, besides the light, dark and phone-width
   previews in CLAUDE.md's definition of done.
+- `/resume/` shows the PDF's pages as SVGs that `scripts/resume-svg.mjs` makes from the PDF; never edit them by
+  hand. If the PDF's page count changes, add or remove a figure in `resume/index.html` (the script fails until then).

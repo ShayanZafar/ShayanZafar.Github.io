@@ -9,7 +9,7 @@ import test from 'node:test';
 import { parseHTML, textOf } from '../support/mini-dom.mjs';
 import { ROOT, SNAPSHOT_URL, inlineScripts, read, runMain, runScript, settle } from '../support/browser.mjs';
 
-const PUBLIC_PAGES = ['index.html', 'how-i-work/index.html', '404.html'];
+const PUBLIC_PAGES = ['index.html', 'how-i-work/index.html', 'resume/index.html', '404.html'];
 const PAGES = [...PUBLIC_PAGES, 'admin/index.html'];
 const NOW = '2026-10-18T12:00:00Z';
 const page = (file) => parseHTML(read(file));
@@ -146,6 +146,35 @@ test("the print layout of the home page keeps the résumé's name, headings, dat
     assert.equal(a.getAttribute('data-goatcounter-click'), 'resume-pdf');
   }
   assert.equal(readFileSync(join(ROOT, 'assets/Shayan_Zafar_Ahmad_Resume.pdf')).subarray(0, 5).toString(), '%PDF-');
+});
+
+test('the résumé viewer shows every page of the PDF as an SVG on a white sheet, and offers the PDF and each SVG', () => {
+  const viewer = page('resume/index.html');
+  const pdf = readFileSync(join(ROOT, 'assets/Shayan_Zafar_Ahmad_Resume.pdf')).toString('latin1');
+  const pdfPages = (pdf.match(/\/Type\s*\/Page(?![a-z])/g) || []).length;
+  const images = viewer.querySelectorAll('.resume-page img');
+  assert.equal(images.length, pdfPages, 'one image per page of the PDF');
+
+  const links = viewer.querySelectorAll('a[href]');
+  images.forEach((img, i) => {
+    const file = target('resume/index.html', img.src);
+    assert.equal(file, `assets/Shayan_Zafar_Ahmad_Resume-page-${i + 1}.svg`);
+    assert.equal(img.getAttribute('alt'), `Résumé, page ${i + 1} of ${pdfPages}`);
+    const svg = read(file);
+    assert.match(svg, /<svg role="img"[^>]*viewBox="0 0 612 792"/, `${file} is a letter page, like the PDF`);
+    assert.ok(svg.indexOf('fill="#ffffff"') < svg.indexOf('<defs>'), `${file} draws on a white sheet, readable in dark mode`);
+    assert.ok(links.some((a) => a.href === img.src && a.hasAttribute('download') && a.getAttribute('data-goatcounter-click') === 'resume-svg'),
+      `page ${i + 1} downloads as SVG, counted`);
+    assert.ok(links.some((a) => a.href === img.src && a.target === '_blank' && /noopener/.test(a.rel)), `page ${i + 1} opens on its own to zoom`);
+  });
+  const pdfLink = links.find((a) => target('resume/index.html', a.href) === 'assets/Shayan_Zafar_Ahmad_Resume.pdf');
+  assert.ok(pdfLink?.hasAttribute('download'), 'the viewer downloads the PDF too');
+
+  // The home page and How I work lead to the viewer.
+  for (const file of ['index.html', 'how-i-work/index.html']) {
+    assert.ok(page(file).querySelectorAll('a[href]').some((a) => target(file, a.href) === 'resume/index.html'), `${file} links to /resume/`);
+  }
+  assert.equal(textOf(viewer.querySelector('h1')), 'Résumé');
 });
 
 /** A link's host name, or '' for a link that isn't http(s). */
