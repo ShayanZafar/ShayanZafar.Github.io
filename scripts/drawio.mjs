@@ -21,7 +21,21 @@ const BOX = { width: 170, height: 84, gap: 50 };
 const decodeEntities = (text) => text
   .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
   .replace(/&amp;/g, '&');
-const plain = (html) => decodeEntities(html.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+/** The text of a fragment of our own markup: tags dropped by scanning (not a regex replace), then entities decoded.
+ * The result is only compared with other text, never written into a page. */
+const plain = (html) => {
+  let text = '';
+  let i = 0;
+  for (;;) {
+    const open = html.indexOf('<', i);
+    if (open === -1) { text += html.slice(i); break; }
+    text += html.slice(i, open);
+    const close = html.indexOf('>', open + 1);
+    if (close === -1) break; // an unclosed tag runs to the end
+    i = close + 1;
+  }
+  return decodeEntities(text).replace(/\s+/g, ' ').trim();
+};
 const escapeXml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** One box's text as draw.io shows it: the label, then the note on its own line. */
