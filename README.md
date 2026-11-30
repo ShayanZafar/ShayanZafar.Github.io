@@ -19,7 +19,6 @@ career summary. The full résumé lives in the downloadable PDF.
 | `assets/js/main.js` | Small enhancements: auto-updating "years of experience", career highlight toggles, active nav link, GitHub commits and repo list (from the deploy's snapshot, or GitHub's API when that's stale) |
 | `assets/data/github.json` | Snapshot of the GitHub commits and repos shown under Projects, written by the Site workflow on every deploy and never committed (git-ignored); `main.js` calls GitHub's API only when it's over 12 hours old or missing |
 | `assets/img/shayan-zafar-ahmad.jpg` | Portrait used in the hero (600×600, face-centred crop, metadata stripped) |
-| `assets/img/projects/` | ThirteenF screenshots (light and dark), cropped from the ThirteenF repo's `design/screens/png/` |
 | `assets/img/og-image.png` | Link-preview image shown when the URL is shared on LinkedIn, Slack, etc. (1200×627) |
 | `assets/Shayan_Zafar_Ahmad_Resume.pdf` | Downloadable résumé, rebuilt from the page's print layout on every deploy |
 | `CLAUDE.md` | Claude Code's standing instructions for the site (rules, the definition of done, commands), loaded with every request and kept within 600 words (not deployed; see [Instructions for Claude](#instructions-for-claude)) |
@@ -59,7 +58,7 @@ The résumé PDF rebuilds itself on every deploy, so the download always matches
 
 **Now section:** update the two lines and the "Updated" month in the About section when your focus changes.
 
-**GitHub activity:** the Projects section lists ThirteenF's latest commits (`data-gh-commits="owner/repo"`, merge
+**GitHub activity:** the Projects section lists this site's own latest commits (`data-gh-commits="owner/repo"`, merge
 commits skipped) and your other repos (below). Each deploy writes a snapshot of both to `assets/data/github.json`, and
 `main.js` shows it. It calls the public GitHub API from the visitor's browser only when the snapshot is over 12 hours
 old or missing, so visitors seldom meet GitHub's limit of 60 anonymous requests an hour, and if that call fails, what's
@@ -71,15 +70,19 @@ the `data-gh-*` attributes; the next deploy adds it to the snapshot.
 **New repos appear automatically:** under Projects, "More on GitHub" lists your own public repos, so a new repo shows
 up within a day of your first push to it (the site redeploys daily), or sooner when this site is pushed. The rules:
 
-- Forks and archived repos are never shown. Neither is anything in `data-gh-exclude` (this site, the featured
-  ThirteenF card, and CImg, which is a copy of an open-source library).
+- Forks and archived repos are never shown. Neither is anything in `data-gh-exclude` (this site,
+  ThirteenF, and CImg, which is a copy of an open-source library).
+- The product repos (ThirteenF, and Corpus, Cookery and Proximity in their own organizations) are private, so
+  their cards are written by hand in `index.html`: refresh the figures on the AI-native SDLC card (products, merged
+  pull requests, agents) when they change. Only a public repo can feed `data-gh-commits`; a private one makes the
+  deploy's snapshot step fail.
 - A repo appears if it was pushed to in the last 12 months (`data-gh-days`), up to six (`data-gh-max`).
 - Add the GitHub topic `portfolio` to show an older repo, or `hide-from-site` to keep one off. Topics are under
   **About ⚙** on the repo's GitHub page.
 - A repo's description, language, stars and homepage ("Live site") come straight from GitHub, so fill those in.
 
-The section stays hidden while no repo qualifies. ThirteenF's "In active development" label switches to "Personal
-project" automatically after 90 days without commits.
+The section stays hidden while no repo qualifies. The project card's "In active development" label switches to
+"Personal project" automatically after 90 days without commits to this site.
 
 **Caching:** GitHub Pages lets browsers cache files for 10 minutes. When you change `styles.css` or `main.js`,
 bump the `?v=` date on their links in every page so returning visitors don't get new HTML with old CSS. The checks
@@ -94,7 +97,7 @@ page **https://shayanzafar.github.io/admin/** links to it.
 - **Page views:** the home page, How I work and the 404 page. A missing page is recorded as `404: /the-path`; open it
   in the dashboard to see which site linked to it.
 - **Clicks**, listed in the dashboard as events: `request-intro-call` (hero, contact panel, How I work), `email`,
-  `linkedin`, `github`, `resume-pdf` and `thirteenf-repo`. Each link carries `data-goatcounter-click` (the event name)
+  `linkedin`, `github`, `resume-pdf`, `site-repo` and `proximity-app`. Each link carries `data-goatcounter-click` (the event name)
   and `data-goatcounter-title`. To count a new link, add both, reusing an existing name and title where it fits.
 - **Tagged links:** add `?ref=name` to any page address, e.g. `https://shayanzafar.github.io/?ref=acme`. Visits through
   it are listed under Referrers as "acme". Add `&campaign=name` as well to group links in the Campaigns panel. No

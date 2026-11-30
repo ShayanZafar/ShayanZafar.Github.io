@@ -9,17 +9,17 @@ import { DAY, GITHUB_API, HOUR, SNAPSHOT_URL, commit, repo, runMain, settle } fr
 
 const NOW = '2026-10-18T12:00:00Z';
 const ago = (ms) => new Date(Date.parse(NOW) - ms).toISOString();
-const COMMITS_API = `${GITHUB_API}repos/ShayanZafar/ThirteenF/commits?per_page=10`;
+const COMMITS_API = `${GITHUB_API}repos/ShayanZafar/ShayanZafar.Github.io/commits?per_page=10`;
 const REPOS_API = `${GITHUB_API}users/ShayanZafar/repos?sort=pushed&per_page=100`;
 
 const HEADER = '<header id="site-header"><nav class="site-nav"><a href="#about">About</a><a href="#career">Career</a></nav></header>';
 
 const projectCard = `
   <article class="project">
-    <span data-gh-kind="ShayanZafar/ThirteenF">Personal project · In active development</span>
-    <span data-gh-updated="ShayanZafar/ThirteenF">Updated Oct 3, 2026</span>
+    <span data-gh-kind="ShayanZafar/ShayanZafar.Github.io">Personal project · In active development</span>
+    <span data-gh-updated="ShayanZafar/ShayanZafar.Github.io">Updated Oct 3, 2026</span>
     <h4>Recent commits <span class="live-badge" data-gh-source hidden></span></h4>
-    <ol data-gh-commits="ShayanZafar/ThirteenF"><li><a href="https://github.com/ShayanZafar/ThirteenF/commit/written">Written into the page</a></li></ol>
+    <ol data-gh-commits="ShayanZafar/ShayanZafar.Github.io"><li><a href="https://github.com/ShayanZafar/ShayanZafar.Github.io/commit/written">Written into the page</a></li></ol>
   </article>`;
 
 const repoBlock = `
@@ -32,7 +32,7 @@ const page = (body) => `<!doctype html><html><body>${HEADER}<main>${body}</main>
 
 const snapshot = (takenAgo, { commits = [commit('a1', ago(2 * DAY), 'Snapshot commit')], repos = [] } = {}) => ({
   generatedAt: ago(takenAgo),
-  commits: { 'ShayanZafar/ThirteenF': commits },
+  commits: { 'ShayanZafar/ShayanZafar.Github.io': commits },
   repos,
 });
 
@@ -113,7 +113,7 @@ test("commits come from a fresh snapshot without calling GitHub's API", async ()
   assert.deepEqual(calls, [SNAPSHOT_URL]);
   // Merge commits are skipped, four are shown, each with its date and first line.
   assert.deepEqual(commitTexts(document), ['Oct 17Add the manager pages', 'Oct 16Second', 'Oct 15Third', 'Oct 14Fourth']);
-  assert.equal(document.querySelector('[data-gh-commits] a').href, 'https://github.com/ShayanZafar/ThirteenF/commit/c1');
+  assert.equal(document.querySelector('[data-gh-commits] a').href, 'https://github.com/ShayanZafar/ShayanZafar.Github.io/commit/c1');
   assert.equal(textOf(document.querySelector('[data-gh-updated]')), 'Updated yesterday');
   assert.equal(textOf(badge(document)), 'Synced 3 hours ago');
   assert.equal(badge(document).hidden, false);
@@ -155,7 +155,7 @@ test('when the API fails, a stale snapshot stays on screen', async () => {
 });
 
 test("a snapshot that can't be read counts as missing", async () => {
-  for (const bad of [{ generatedAt: 'not a date', commits: {} }, { generatedAt: ago(HOUR), commits: { 'ShayanZafar/ThirteenF': 'nope' } }]) {
+  for (const bad of [{ generatedAt: 'not a date', commits: {} }, { generatedAt: ago(HOUR), commits: { 'ShayanZafar/ShayanZafar.Github.io': 'nope' } }]) {
     const { document, calls } = runMain(page(projectCard), { now: NOW, routes: { [SNAPSHOT_URL]: bad, [COMMITS_API]: [commit('l', ago(HOUR), 'From the API')] } });
     await settle();
     assert.deepEqual(calls, [SNAPSHOT_URL, COMMITS_API]);

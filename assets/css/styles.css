@@ -1016,6 +1016,28 @@ svg {
   color: var(--text-muted);
 }
 
+/* The project card's figures: the hero's stat grid, tighter */
+.stats--project {
+  margin-top: 1.5rem;
+}
+
+.stats--project .stat__value {
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+}
+
+.project__note {
+  margin-top: 0.75rem;
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.mini-project__private {
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .project__cols {
   display: grid;
   gap: 1.75rem;
