@@ -624,7 +624,25 @@ async function checkExternalLinks() {
 
 const started = Date.now();
 const summaries = [];
+// Commit messages and pull request text are public too, and history keeps them. In CI the Site workflow passes the
+// pull request's title and description as PR_TITLE and PR_BODY; locally, the commits not yet on origin/master are read.
+function checkPublicHistoryText() {
+  const texts = [['pull request title', process.env.PR_TITLE], ['pull request description', process.env.PR_BODY]];
+  try {
+    const log = execFileSync('git', ['log', '--format=%h%n%B%x00', 'origin/master..HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    for (const entry of log.split('\0')) {
+      const [hash, ...message] = entry.trim().split('\n');
+      if (hash) texts.push([`commit ${hash}`, message.join('\n')]);
+    }
+  } catch { /* no git or no origin/master (a shallow CI checkout): the pull request text is still checked */ }
+  for (const [where, text] of texts) {
+    const hit = text && availabilityHit(text);
+    if (hit) error(where, `availability wording ("${hit}"): commit messages and pull request text stay neutral`);
+  }
+}
+
 if (CHECK_INTERNAL) {
+  checkPublicHistoryText();
   checkPages(); checkAssets(); checkDiscovery(); checkSearch(); checkDiagrams(); checkGitHubSnapshot(); checkNotDeployed(); checkTestsRun(repoFiles().files);
   summaries.push(checkCoreFlows(), checkInstructionFiles());
 }

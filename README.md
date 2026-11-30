@@ -179,7 +179,7 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    duplicate ids; images have alt text; every link to another site opens in a new tab with `rel="noopener"` and
    ends with `<span class="new-tab"> (opens in new tab)</span>` for screen readers (`main.js` adds the same to the
    GitHub links it builds), while links within the site, `mailto:` and the PDF stay as they are; `?v=` asset versions match across pages; and the
-   site's own rules: no phone number or postal code, no casual or placeholder wording, no availability wording, no counts of pull requests, commits, lines of code, stars or agents, and "12 engineers" stated only once across the pages and `llms.txt`. Visit statistics: every
+   site's own rules: no phone number or postal code, no casual or placeholder wording, no availability wording (in pull request titles, descriptions and new commit messages too), no counts of pull requests, commits, lines of code, stars or agents, and "12 engineers" stated only once across the pages and `llms.txt`. Visit statistics: every
    public page loads GoatCounter once and shows the footer notice, click events are named consistently, and
    `/admin/` stays unlisted (no GoatCounter, `noindex`, and no page links to it). Search engines and AI assistants:
    each indexable page has its canonical address, structured data parses as JSON, `robots.txt` blocks nothing and
