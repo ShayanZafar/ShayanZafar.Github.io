@@ -72,6 +72,8 @@ export function runScript(source, html, { now = '2026-10-18T12:00:00Z', routes =
     return fn(...args);
   };
   const observers = [];
+  // Timers wait for the test: each is recorded, and runs only when the test calls its run().
+  const timers = [];
 
   const sandbox = {
     document,
@@ -86,6 +88,8 @@ export function runScript(source, html, { now = '2026-10-18T12:00:00Z', routes =
       setItem: guard((key, value) => items.set(key, String(value))),
       removeItem: guard((key) => items.delete(key)),
     },
+    setTimeout: (fn, ms) => timers.push({ fn, ms, cleared: false, run() { if (!this.cleared) fn(); } }),
+    clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].cleared = true; },
     addEventListener: (type, fn) => (listeners[type] ||= []).push(fn),
     dispatchEvent: (event) => (listeners[event.type] || []).forEach((fn) => fn(event)),
   };
@@ -104,7 +108,7 @@ export function runScript(source, html, { now = '2026-10-18T12:00:00Z', routes =
   const context = vm.createContext(sandbox);
   context.window = context;
   vm.runInContext(source, context, { filename: 'page-script.js' });
-  return { document, window: context, calls, observers, storage: items, listeners };
+  return { document, window: context, calls, observers, storage: items, listeners, timers };
 }
 
 export const mainJs = () => read('assets/js/main.js');

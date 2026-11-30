@@ -36,7 +36,10 @@ const snapshot = (takenAgo, { commits = [commit('a1', ago(2 * DAY), 'Snapshot co
   repos,
 });
 
-const commitTexts = (document) => document.querySelectorAll('[data-gh-commits] li').map(textOf);
+// Links to GitHub end with a note for screen readers that they open a new tab; these compare the text shown.
+const NEW_TAB = ' (opens in new tab)';
+const shown = (el) => textOf(el).replace(NEW_TAB, '');
+const commitTexts = (document) => document.querySelectorAll('[data-gh-commits] li').map(shown);
 const badge = (document, scope = '.project') => document.querySelector(`${scope} [data-gh-source]`);
 
 test('years of experience count whole years since each start month', () => {
@@ -114,6 +117,12 @@ test("commits come from a fresh snapshot without calling GitHub's API", async ()
   // Merge commits are skipped, four are shown, each with its date and first line.
   assert.deepEqual(commitTexts(document), ['Oct 17Add the manager pages', 'Oct 16Second', 'Oct 15Third', 'Oct 14Fourth']);
   assert.equal(document.querySelector('[data-gh-commits] a').href, 'https://github.com/ShayanZafar/ShayanZafar.Github.io/commit/c1');
+  // Each opens GitHub in a new tab and says so to screen readers.
+  for (const link of document.querySelectorAll('[data-gh-commits] a')) {
+    assert.equal(link.target, '_blank');
+    assert.equal(link.rel, 'noopener');
+    assert.equal(textOf(link.querySelector('.new-tab')), NEW_TAB.trim());
+  }
   assert.equal(textOf(document.querySelector('[data-gh-updated]')), 'Updated yesterday');
   assert.equal(textOf(badge(document)), 'Synced 3 hours ago');
   assert.equal(badge(document).hidden, false);
@@ -196,7 +205,7 @@ test('the repo list skips forks, archived, excluded and hidden repos, and old on
   await settle();
   assert.deepEqual(calls, [SNAPSHOT_URL]);
   const cards = document.querySelectorAll('.repo');
-  assert.deepEqual(cards.map((c) => textOf(c.querySelector('.repo__name'))), ['Recent', 'OldButFeatured']);
+  assert.deepEqual(cards.map((c) => shown(c.querySelector('.repo__name'))), ['Recent', 'OldButFeatured']);
   assert.equal(document.querySelector('[data-gh-repos-block]').hidden, false);
   assert.equal(textOf(badge(document, '[data-gh-repos-block]')), 'Synced an hour ago');
 
@@ -205,6 +214,9 @@ test('the repo list skips forks, archived, excluded and hidden repos, and old on
   assert.equal(textOf(recent.querySelector('.repo__meta')), 'TypeScriptUpdated 10 days ago★ 3');
   assert.equal(recent.querySelector('.repo__name').href, 'https://github.com/ShayanZafar/Recent');
   assert.equal(recent.querySelector('.repo__name').rel, 'noopener');
+  assert.equal(recent.querySelector('.repo__name').target, '_blank');
+  assert.equal(textOf(recent.querySelector('.repo__name .new-tab')), NEW_TAB.trim());
+  assert.equal(textOf(recent.querySelector('.repo__link .new-tab')), NEW_TAB.trim());
   assert.equal(recent.querySelector('.repo__link').href, 'https://recent.example.com/');
   // No description, language or stars: just the name and when it was updated. Only http(s) homepages are linked.
   assert.equal(featured.querySelector('.repo__desc'), null);
@@ -226,6 +238,6 @@ test("the repo list comes from GitHub's API when there is no snapshot", async ()
   const { document, calls } = runMain(page(repoBlock), { now: NOW, routes: { [REPOS_API]: [repo('FromApi', ago(DAY))] } });
   await settle();
   assert.deepEqual(calls, [SNAPSHOT_URL, REPOS_API]);
-  assert.deepEqual(document.querySelectorAll('.repo__name').map(textOf), ['FromApi']);
+  assert.deepEqual(document.querySelectorAll('.repo__name').map(shown), ['FromApi']);
   assert.equal(textOf(badge(document, '[data-gh-repos-block]')), 'Live');
 });

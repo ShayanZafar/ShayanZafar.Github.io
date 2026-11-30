@@ -1,7 +1,7 @@
 // A small stand-in for the browser's DOM, so the unit and integration tests can run the site's scripts with Node
 // alone (no packages). It parses the site's own well-formed HTML and supports what the scripts use: selectors made of
 // tags, ids, classes and attributes with descendant and child combinators, dataset, classList, textContent,
-// closest, contains, append and replaceChildren, a few reflected properties, an input's value and select(), focus (as
+// closest, contains, append, replaceChildren and replaceWith, a few reflected properties, an input's value and select(), focus (as
 // document.activeElement), and events that bubble up to the document. Test tooling only: never
 // deployed (the Site workflow leaves tests/ out).
 
@@ -17,6 +17,19 @@ const decode = (s) => s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (m, e) => {
 const camel = (name) => name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
+/** Puts `nodes` (strings become text) where `node` is in its parent, as ChildNode.replaceWith does. */
+const replaceWith = (node, nodes) => {
+  const parent = node.parentNode;
+  if (!parent) return;
+  const added = nodes.map((n) => (typeof n === 'string' ? new Text(n) : n));
+  for (const n of added) {
+    if (n.parentNode) n.parentNode.childNodes.splice(n.parentNode.childNodes.indexOf(n), 1);
+    n.parentNode = parent;
+  }
+  parent.childNodes.splice(parent.childNodes.indexOf(node), 1, ...added);
+  node.parentNode = null;
+};
+
 class Text {
   constructor(data) {
     this.nodeType = 3;
@@ -25,6 +38,7 @@ class Text {
   }
 
   get textContent() { return this.data; }
+  replaceWith(...nodes) { replaceWith(this, nodes); }
 }
 
 class ClassList {
@@ -100,6 +114,7 @@ class Element {
   }
 
   append(...nodes) { this.childNodes.push(...this.#adopt(nodes)); }
+  replaceWith(...nodes) { replaceWith(this, nodes); }
   replaceChildren(...nodes) {
     for (const n of this.childNodes) n.parentNode = null;
     this.childNodes = [];

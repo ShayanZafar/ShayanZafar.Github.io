@@ -204,3 +204,35 @@ test('the other pages are fetched once, when search first opens, and a page that
   ]);
   assert.deepEqual(other.calls, ['/', '/system-design/']);
 });
+
+test('after a jump, the words that matched are marked in that section for a few seconds, and the text stays the same', async () => {
+  const { document, window, timers } = runMain(HOME, { routes: { '/how-i-work/': HOW_I_WORK } });
+  const role = document.getElementById('role-draftkings');
+  const before = textOf(role);
+  open(window);
+  await type(document, 'kafka micro');
+  press(document, 'Enter');
+  assert.equal(window.location.hash, 'role-draftkings');
+
+  // Without the CSS Custom Highlight API (as here), each match is wrapped in a <mark>, only inside the section.
+  const marks = () => document.querySelectorAll('mark.search-mark').map(textOf);
+  assert.deepEqual(marks(), ['Kafka', 'micro']);
+  assert.ok(document.querySelectorAll('mark.search-mark').every((m) => role.contains(m)), 'only the section it went to');
+  assert.equal(textOf(role), before, 'the words are only marked, not changed');
+
+  const timer = timers.at(-1);
+  assert.equal(timer.ms, 4000);
+  timer.run();
+  assert.deepEqual(marks(), [], 'the marks go after four seconds');
+  assert.equal(textOf(role), before);
+
+  // A new jump clears the last marks first.
+  open(window);
+  await type(document, 'streams');
+  press(document, 'Enter');
+  assert.deepEqual(marks(), ['Streams']);
+  open(window);
+  await type(document, 'résumé');
+  press(document, 'Enter');
+  assert.deepEqual(marks(), ['résumé']);
+});

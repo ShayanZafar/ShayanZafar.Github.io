@@ -29,10 +29,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap">
-  <link rel="stylesheet" href="/assets/css/styles.css?v=2026-11-30h">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=2026-11-30j">
 
   <script>document.documentElement.classList.add('js')</script>
-  <script src="/assets/js/main.js?v=2026-11-30h" defer></script>
+  <script src="/assets/js/main.js?v=2026-11-30j" defer></script>
 
   <!-- Anonymous, cookie-free visit statistics (GoatCounter). Visits from localhost and 127.0.0.1 are never counted. -->
   <script data-goatcounter="https://shayanzafar.goatcounter.com/count" src="https://gc.zgo.at/count.js" defer></script>
@@ -41,6 +41,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4"/><path d="M10 17h4"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
@@ -60,12 +61,17 @@
           <li><a href="/#how-i-lead">How I lead</a></li>
           <li><a href="/#career">Career</a></li>
           <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#systems">Systems</a></li>
         </ul>
       </nav>
       <button class="site-search__toggle btn btn--ghost btn--sm" type="button" aria-expanded="false" aria-controls="site-search" aria-keyshortcuts="/" title="Search this site (press /)" data-search-toggle>
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
         <span class="site-search__toggle-label">Search</span>
       </button>
+      <a class="site-header__resume btn btn--ghost btn--sm" href="/resume/">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>
+        <span class="site-header__resume-label">Résumé</span>
+      </a>
       <a class="btn btn--primary btn--sm" href="/#contact">Get in touch</a>
     </div>
     <!-- Site search: a combobox that suggests matching sections from every page as you type (main.js). -->
@@ -308,15 +314,13 @@
           <li><a href="/#projects">Projects</a> what I’m building now</li>
           <li><a href="/#career">Career</a> the roles behind the examples</li>
           <li><a href="/system-design/">System design</a> how my four products are built</li>
-          <li><a href="/assets/Shayan_Zafar_Ahmad_Resume.pdf" download data-goatcounter-click="resume-pdf" data-goatcounter-title="Résumé PDF download">Résumé (PDF)</a> the full detail</li>
-          <li><a href="/resume/">Résumé in the browser</a> both pages, to read or zoom</li>
-          <li><a href="https://github.com/ShayanZafar/ShayanZafar.Github.io" target="_blank" rel="noopener">This site’s source<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a> plain HTML and CSS</li>
+          <li><a href="https://github.com/ShayanZafar/ShayanZafar.Github.io" target="_blank" rel="noopener">This site’s source<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg><span class="new-tab"> (opens in new tab)</span></a> plain HTML and CSS</li>
         </ul>
         <div class="article__actions">
           <a class="btn btn--primary" href="https://cal.com/shayan-zafar-ahmad/intro-call" target="_blank" rel="noopener" data-goatcounter-click="request-intro-call" data-goatcounter-title="Request an intro call (Cal.com)">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>
             Request an intro call
-          </a>
+          <span class="new-tab"> (opens in new tab)</span></a>
           <a class="btn btn--secondary" href="mailto:shayan.zafar.ahmad@gmail.com" data-goatcounter-click="email" data-goatcounter-title="Email link">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
             Email me
@@ -329,8 +333,8 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <p>© <span data-current-year>2026</span> Shayan Zafar Ahmad · Richmond Hill, Ontario</p>
-      <p>Hand-built with HTML &amp; CSS · <a href="https://github.com/ShayanZafar/ShayanZafar.Github.io" target="_blank" rel="noopener">View source</a></p>
-      <p class="site-footer__note">Anonymous, cookie-free visit statistics by <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a></p>
+      <p>Hand-built with HTML &amp; CSS · <a href="https://github.com/ShayanZafar/ShayanZafar.Github.io" target="_blank" rel="noopener">View source<span class="new-tab"> (opens in new tab)</span></a></p>
+      <p class="site-footer__note">Anonymous, cookie-free visit statistics by <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter<span class="new-tab"> (opens in new tab)</span></a></p>
     </div>
   </footer>
 </body>

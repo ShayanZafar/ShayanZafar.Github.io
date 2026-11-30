@@ -12,10 +12,12 @@ const NOW = '2026-10-18T12:00:00Z';
 const ago = (ms) => new Date(Date.parse(NOW) - ms).toISOString();
 
 // The repos and the user the page shows, read from the page as the workflow reads them.
+// The text on screen, without the screen-reader note that each link to GitHub opens a new tab.
+const visible = (el) => textOf(el).replace(' (opens in new tab)', '');
 const shown = parseHTML(HOME);
 const REPOS = [...new Set(shown.querySelectorAll('[data-gh-commits]').map((el) => el.dataset.ghCommits))];
 const USER = shown.querySelector('[data-gh-repos]').dataset.ghRepos;
-const WRITTEN = shown.querySelectorAll('[data-gh-commits] li').map(textOf);
+const WRITTEN = shown.querySelectorAll('[data-gh-commits] li').map(visible);
 
 const snapshotTaken = (takenAgo) => ({
   generatedAt: ago(takenAgo),
@@ -33,8 +35,8 @@ const api = {
 };
 
 const view = (document) => ({
-  commits: document.querySelectorAll('[data-gh-commits] li').map(textOf),
-  repos: document.querySelectorAll('[data-gh-repos] .repo__name').map(textOf),
+  commits: document.querySelectorAll('[data-gh-commits] li').map(visible),
+  repos: document.querySelectorAll('[data-gh-repos] .repo__name').map(visible),
   reposShown: !document.querySelector('[data-gh-repos-block]').hidden,
   badges: document.querySelectorAll('[data-gh-source]').map((b) => (b.hidden ? null : textOf(b))),
 });
