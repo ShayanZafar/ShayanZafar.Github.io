@@ -383,6 +383,192 @@ svg {
   }
 }
 
+/* Site search: the button in the header opens a panel under it with the combobox (main.js). */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.site-search__toggle {
+  display: none;
+  margin-left: auto;
+  padding-inline: 0.625rem;
+  border-color: var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.js .site-search__toggle {
+  display: inline-flex;
+}
+
+.site-search__toggle:hover,
+.site-search__toggle[aria-expanded="true"] {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* On phones the button shows only its icon; its name stays for screen readers. */
+@media (max-width: 39.99rem) {
+  .site-search__toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 52rem) {
+  .site-search__toggle {
+    margin-left: 0;
+  }
+}
+
+/* With the search button there, the name beside the logo fits on one line from 27rem. */
+@media (max-width: 26.99rem) {
+  .js .brand__name {
+    display: none;
+  }
+}
+
+.site-search {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  border-block: 1px solid var(--border);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+}
+
+.site-search[hidden] {
+  display: none;
+}
+
+.site-search__inner {
+  padding-block: 0.875rem;
+}
+
+.site-search__field {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text-faint);
+}
+
+.site-search__field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
+}
+
+.site-search__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem; /* 16px or more, so phones don't zoom in on focus */
+}
+
+.site-search__input:focus {
+  outline: none;
+}
+
+.site-search__input::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+.site-search__results {
+  max-height: min(26rem, calc(100vh - var(--header-h) - 6rem));
+  max-height: min(26rem, calc(100dvh - var(--header-h) - 6rem));
+  margin: 0.5rem 0 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.site-search__results[hidden] {
+  display: none;
+}
+
+.site-search__option {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.site-search__option:hover {
+  background: var(--bg-subtle);
+}
+
+.site-search__option[aria-selected="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.site-search__title {
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.site-search__where {
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.site-search__snippet {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.site-search__option mark {
+  border-radius: 2px;
+  background: transparent;
+  color: var(--accent-soft-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.site-search__empty {
+  margin-top: 0.75rem;
+  padding-inline: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* A heading search moved focus to: no ring unless the keyboard got it there. */
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* 4. Hero ----------------------------------------------------------------- */
 
 .hero {

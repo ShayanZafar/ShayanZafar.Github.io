@@ -1,7 +1,8 @@
 // A small stand-in for the browser's DOM, so the unit and integration tests can run the site's scripts with Node
 // alone (no packages). It parses the site's own well-formed HTML and supports what the scripts use: selectors made of
 // tags, ids, classes and attributes with descendant and child combinators, dataset, classList, textContent,
-// closest, append and replaceChildren, a few reflected properties, and click listeners. Test tooling only: never
+// closest, contains, append and replaceChildren, a few reflected properties, an input's value, focus (as
+// document.activeElement), and events that bubble up to the document. Test tooling only: never
 // deployed (the Site workflow leaves tests/ out).
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -115,13 +116,37 @@ class Element {
   querySelectorAll(selector) { return descendants(this).filter(compile(selector)); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
 
-  addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
-  dispatchEvent(event) {
-    for (const fn of this.listeners[event.type] || []) fn.call(this, event);
-    return true;
+  contains(node) {
+    for (let n = node; n; n = n.parentNode) if (n === this) return true;
+    return false;
   }
 
-  click() { this.dispatchEvent({ type: 'click', target: this, preventDefault() {} }); }
+  /** An input's value: what was typed, else its value attribute. */
+  get value() { return this._value ?? this.getAttribute('value') ?? ''; }
+  set value(v) { this._value = String(v); }
+
+  focus() {
+    const previous = this.ownerDocument.activeElement;
+    this.ownerDocument.activeElement = this;
+    if (previous !== this) this.dispatchEvent({ type: 'focusin' });
+  }
+
+  addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
+
+  /** Runs the listeners on this element, then on each parent and the document, as a bubbling event does. */
+  dispatchEvent(event) {
+    const e = Object.assign(event, {
+      target: event.target ?? this,
+      defaultPrevented: event.defaultPrevented ?? false,
+      preventDefault() { e.defaultPrevented = true; },
+    });
+    for (let node = this; node; node = node.parentNode) {
+      for (const fn of node.listeners?.[e.type] || []) fn.call(node, e);
+    }
+    return !e.defaultPrevented;
+  }
+
+  click() { this.dispatchEvent({ type: 'click' }); }
 }
 
 for (const [prop, attr] of [['id'], ['className', 'class'], ['href'], ['target'], ['rel'], ['title'], ['dateTime', 'datetime'], ['src']]) {
@@ -184,6 +209,7 @@ class Document {
     this.nodeType = 9;
     this.childNodes = [];
     this.listeners = {};
+    this.activeElement = null;
   }
 
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
