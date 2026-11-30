@@ -54,8 +54,8 @@ const JOB_SEARCH_PHRASES = ['open to work', 'open to remote', 'open to roles', '
 const jobSearchHit = (s) => JOB_SEARCH_PHRASES.find((phrase) => new RegExp(`\\b${phrase.replace(/ /g, '\\s+')}\\b`, 'i').test(s));
 
 // The owner's rules on figures (.claude/rules/profile-content.md): no counts of pull requests, commits, lines of
-// code or stars; and the peak team size is stated once, in the MitraTech highlights, across all public text.
-const VANITY_METRIC = /\b\d[\d,]*\+?\s+(?:merged\s+)?(?:pull\s+requests|PRs|commits|lines\s+of\s+code|GitHub\s+stars|stars)\b/i;
+// code, stars or agents; and the peak team size is stated once, in the MitraTech highlights, across all public text.
+const VANITY_METRIC = /\b\d[\d,]*\+?\s+(?:merged\s+)?(?:pull\s+requests|PRs|commits|lines\s+of\s+code|GitHub\s+stars|stars|(?:Claude\s+Code\s+|AI\s+)?agents)\b/i;
 const PEAK_TEAM = /\b12\s+engineers\b/gi;
 
 // Privacy rules: the phone number and street address stay off the public site.
@@ -287,14 +287,14 @@ function checkPages() {
     }
     const jobSearch = jobSearchHit(s);
     if (jobSearch) error(page, `says publicly that the owner is looking for work ("${jobSearch}"); the job search is private`);
-    const vanity = s.match(VANITY_METRIC);
-    if (vanity) error(page, `vanity metric "${vanity[0]}": no counts of pull requests, commits, lines of code or stars`);
+    const vanity = s.match(VANITY_METRIC) || text.match(VANITY_METRIC);
+    if (vanity) error(page, `vanity metric "${vanity[0]}": no counts of pull requests, commits, lines of code, stars or agents`);
     peakTeam.push(...[...s.matchAll(PEAK_TEAM)].map(() => page));
   }
   if (exists(LLMS_TXT)) {
     const llms = read(LLMS_TXT);
     const vanity = llms.match(VANITY_METRIC);
-    if (vanity) error(LLMS_TXT, `vanity metric "${vanity[0]}": no counts of pull requests, commits, lines of code or stars`);
+    if (vanity) error(LLMS_TXT, `vanity metric "${vanity[0]}": no counts of pull requests, commits, lines of code, stars or agents`);
     peakTeam.push(...[...llms.matchAll(PEAK_TEAM)].map(() => LLMS_TXT));
   }
   if (peakTeam.length > 1) error(peakTeam[1], `"12 engineers" appears ${peakTeam.length} times (${peakTeam.join(', ')}); state the peak team size once, in the MitraTech highlights`);
