@@ -280,6 +280,7 @@
   const SEARCH_PAGES = [
     { path: '/', name: 'Home' },
     { path: '/how-i-work/', name: 'How I work' },
+    { path: '/system-design/', name: 'System design' },
   ];
   const MAX_RESULTS = 8;
   const SNIPPET_LENGTH = 120;

@@ -12,6 +12,7 @@ Systems I’ve worked on include eCTAS, the emergency triage system used in more
 - [Résumé](https://shayanzafar.github.io/resume/): the two-page résumé in the browser
 - [Résumé PDF](https://shayanzafar.github.io/assets/Shayan_Zafar_Ahmad_Resume.pdf): the same résumé as a PDF with selectable text
 - [How I work](https://shayanzafar.github.io/how-i-work/): how I approach engineering and management, with examples
+- [System design](https://shayanzafar.github.io/system-design/): the architecture and trade-offs of the four products I'm building
 
 ## Contact
 

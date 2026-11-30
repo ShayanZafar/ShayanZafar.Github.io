@@ -15,7 +15,8 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | --- | --- |
 | `index.html` | All page content: about and *Now*, how I lead, career (with the systems I’ve worked on), projects, contact. Skills and education are print-only (they appear in the PDF) |
 | `how-i-work/index.html` | "How I work": long-form engineering and management style, each point backed by an example (served at `/how-i-work/`) |
-| `resume/index.html` | The résumé in the browser: each PDF page as an SVG image that scales to the screen and can be zoomed or opened on its own, with PDF and SVG downloads (served at `/resume/`) |
+| `system-design/index.html` | "System design": the architecture and trade-offs of the four private products, each with a flow diagram drawn as an HTML list and an "Open in draw.io" link to an editable copy (served at `/system-design/`) |
+| `resume/index.html` | The résumé in the browser: each PDF page as an SVG image that scales to the screen and can be zoomed or opened on its own, with the PDF as the one download (served at `/resume/`) |
 | `assets/css/styles.css` | Styles, including automatic dark mode and the print/PDF résumé layout |
 | `assets/js/main.js` | Small enhancements: auto-updating "years of experience", career highlight toggles, active nav link, site search, GitHub commits and repo list (from the deploy's snapshot, or GitHub's API when that's stale) |
 | `assets/data/github.json` | Snapshot of the GitHub commits and repos shown under Projects, written by the Site workflow on every deploy and never committed (git-ignored); `main.js` calls GitHub's API only when it's over 12 hours old or missing |
@@ -28,6 +29,7 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | `.claude/rules/` | Claude's rules for one area each, loaded only when Claude touches the files they're for: `resume-print.md` and `visit-statistics.md` (not deployed) |
 | `scripts/preview.cmd`, `scripts/preview.command`, `scripts/preview.sh` | Double-click (Windows, macOS) or run (Linux) to preview the site at http://localhost:4173 (not deployed) |
 | `scripts/check-site.mjs` | Site checks (links, structure, copy and privacy rules, robots.txt, the sitemap, llms.txt and structured data, site search, the GitHub snapshot, the core-flows map, what isn't deployed, that the tests run, Claude's instruction files), run locally and on every push |
+| `scripts/drawio.mjs` | Keeps each System design diagram and its "Open in draw.io" link in step: run `node scripts/drawio.mjs` after editing a diagram's boxes to rebuild its link; `check-site.mjs` fails while a link opens different boxes (not deployed) |
 | `scripts/instruction-files.mjs` | The pure parts of the check of Claude's instruction files (word counts, `paths` globs), used by `check-site.mjs` and unit-tested (not deployed) |
 | `tests/unit/` | Unit tests: one module each (`main.js`, its site search in `search.test.mjs`, a page's own script, the print layout, the checks' `instruction-files.mjs`), with no network. Run with `node --test` (Node's built-in test runner, no packages) locally and on every push and pull request (not deployed) |
 | `tests/integration/` | Integration tests: `main.js` on the real pages, the pages with the stylesheet, the résumé PDF and each other, GitHub's API and the snapshot played by stand-ins. Run with `node --test` like the unit tests (not deployed) |
@@ -60,7 +62,7 @@ All content lives in `index.html`. The "14 years" / "7 years" figures update the
 
 The résumé PDF rebuilds itself on every deploy, so the download always matches the page, and the SVG pages on `/resume/` are remade from that PDF right after.
 
-**Booking link:** "Request an intro call" points to the Cal.com event `cal.com/shayan-zafar-ahmad/intro-call` (Google Meet, every booking needs your approval) in three places: the hero, the contact panel, and the How I work page.
+**Booking link:** "Request an intro call" points to the Cal.com event `cal.com/shayan-zafar-ahmad/intro-call` (Google Meet, every booking needs your approval) in four places: the hero, the contact panel, the How I work page and the System design page.
 
 **Now section:** update the two lines and the "Updated" month in the About section when your focus changes.
 
@@ -137,10 +139,10 @@ Visits are counted with [GoatCounter](https://www.goatcounter.com/): anonymous a
 in each page's footer. The dashboard is at **https://shayanzafar.goatcounter.com** (sign-in required), and the unlisted
 page **https://shayanzafar.github.io/admin/** links to it.
 
-- **Page views:** the home page, How I work, the résumé viewer and the 404 page. A missing page is recorded as `404: /the-path`; open it
+- **Page views:** the home page, How I work, System design, the résumé viewer and the 404 page. A missing page is recorded as `404: /the-path`; open it
   in the dashboard to see which site linked to it.
-- **Clicks**, listed in the dashboard as events: `request-intro-call` (hero, contact panel, How I work), `email`,
-  `linkedin`, `github`, `resume-pdf`, `resume-svg` (SVG page downloads on `/resume/`) and `site-repo`. Each link carries `data-goatcounter-click` (the event name)
+- **Clicks**, listed in the dashboard as events: `request-intro-call` (hero, contact panel, How I work, System design), `email`,
+  `linkedin`, `github`, `resume-pdf` and `site-repo`. Each link carries `data-goatcounter-click` (the event name)
   and `data-goatcounter-title`. To count a new link, add both, reusing an existing name and title where it fits.
 - **Tagged links:** add `?ref=name` to any page address, e.g. `https://shayanzafar.github.io/?ref=acme`. Visits through
   it are listed under Referrers as "acme". Add `&campaign=name` as well to group links in the Campaigns panel. No
