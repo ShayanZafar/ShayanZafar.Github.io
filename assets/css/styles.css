@@ -1032,12 +1032,6 @@ svg {
   line-height: 1.5;
 }
 
-.mini-project__private {
-  color: var(--text-faint);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
 .project__cols {
   display: grid;
   gap: 1.75rem;

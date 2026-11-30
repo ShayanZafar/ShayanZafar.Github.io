@@ -73,7 +73,7 @@ up within a day of your first push to it (the site redeploys daily), or sooner w
 - Forks and archived repos are never shown. Neither is anything in `data-gh-exclude` (this site,
   ThirteenF, and CImg, which is a copy of an open-source library).
 - The product repos (ThirteenF, and Corpus, Cookery and Proximity in their own organizations) are private, so
-  their cards are written by hand in `index.html`: refresh the figures on the AI-native SDLC card (products, merged
+  their cards are descriptions written by hand in `index.html`, with no links to the code or the apps: refresh the figures on the AI-native SDLC card (products, merged
   pull requests, agents) when they change. Only a public repo can feed `data-gh-commits`; a private one makes the
   deploy's snapshot step fail.
 - A repo appears if it was pushed to in the last 12 months (`data-gh-days`), up to six (`data-gh-max`).
@@ -97,7 +97,7 @@ page **https://shayanzafar.github.io/admin/** links to it.
 - **Page views:** the home page, How I work and the 404 page. A missing page is recorded as `404: /the-path`; open it
   in the dashboard to see which site linked to it.
 - **Clicks**, listed in the dashboard as events: `request-intro-call` (hero, contact panel, How I work), `email`,
-  `linkedin`, `github`, `resume-pdf`, `site-repo` and `proximity-app`. Each link carries `data-goatcounter-click` (the event name)
+  `linkedin`, `github`, `resume-pdf` and `site-repo`. Each link carries `data-goatcounter-click` (the event name)
   and `data-goatcounter-title`. To count a new link, add both, reusing an existing name and title where it fits.
 - **Tagged links:** add `?ref=name` to any page address, e.g. `https://shayanzafar.github.io/?ref=acme`. Visits through
   it are listed under Referrers as "acme". Add `&campaign=name` as well to group links in the Campaigns panel. No
