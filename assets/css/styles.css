@@ -415,7 +415,7 @@ svg {
   }
 }
 
-/* Site search: the button in the header opens a panel under it with the combobox (main.js). */
+/* Site search: the button in the header opens a panel under it with the combobox (search.js). */
 
 /* .new-tab: the "(opens in new tab)" note inside each outside link, read out but not shown or printed. */
 .visually-hidden,
@@ -509,7 +509,7 @@ svg {
   }
 }
 
-/* The words that matched, marked for a few seconds after a jump from search (main.js): painted with the CSS Custom
+/* The words that matched, marked for a few seconds after a jump from search (search.js): painted with the CSS Custom
    Highlight API, or a <mark> where it isn't supported. Colour only, so nothing moves; the fallback fades out unless
    the visitor prefers reduced motion. */
 :root {

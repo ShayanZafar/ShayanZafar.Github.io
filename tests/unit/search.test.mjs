@@ -1,4 +1,4 @@
-// Unit tests for the site search in assets/js/main.js: small pages made here, the other pages played by fetch
+// Unit tests for the site search in assets/js/search.js: small pages made here, the other pages played by fetch
 // stand-ins (no network). They check what README.md says the search does.
 // Run with `node --test` from the repo root.
 

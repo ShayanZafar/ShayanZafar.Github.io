@@ -3,6 +3,7 @@ paths:
   - "index.html"
   - "assets/css/styles.css"
   - "assets/js/main.js"
+  - "assets/js/github-activity.js"
   - ".github/workflows/site.yml"
   - "resume/index.html"
   - "scripts/resume-svg.mjs"
