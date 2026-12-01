@@ -13,7 +13,7 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | All page content: about and *Now*, how I lead, career (with the systems I’ve worked on), projects, contact. Skills and education are print-only (they appear in the PDF) |
+| `index.html` | All page content: about and *Now*, how I lead (principles, then the people and delivery changes made in each role), career (with the systems I’ve worked on), projects, contact. Skills and education are print-only (they appear in the PDF) |
 | `how-i-work/index.html` | "How I work": long-form engineering and management style, each point backed by an example (served at `/how-i-work/`) |
 | `system-design/index.html` | "System design": the architecture and trade-offs of the four private products, each with a flow diagram drawn as an HTML list and an "Open in draw.io" link to an editable copy (served at `/system-design/`) |
 | `resume/index.html` | The résumé in the browser: each PDF page as an SVG image that scales to the screen and can be zoomed or opened on its own, with the PDF as the one download (served at `/resume/`) |
