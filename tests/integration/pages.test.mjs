@@ -1,4 +1,4 @@
-// Integration tests: the real pages together with main.js, the stylesheet, the résumé PDF and each other, as they are
+// Integration tests: the real pages together with the site's scripts, the stylesheet, the résumé PDF and each other, as they are
 // served. Outside services (GitHub, GoatCounter) are played by stand-ins; nothing touches the network.
 // Run with `node --test` from the repo root.
 
