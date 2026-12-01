@@ -1184,6 +1184,10 @@ svg {
   line-height: 1.6;
 }
 
+.principle__text:last-child {
+  margin-bottom: 0;
+}
+
 .principle__proof {
   margin-top: auto;
   padding-top: 0.875rem;
@@ -1205,6 +1209,69 @@ svg {
 
 @media (min-width: 40rem) {
   .principles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* People and delivery: what changed, inside How I lead */
+
+.changes {
+  margin-top: 2rem;
+}
+
+.changes__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.changes__grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.changes__group {
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.changes__label {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.changes__list {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.changes__list li + li {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
+}
+
+.changes__where {
+  display: block;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  .changes__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
