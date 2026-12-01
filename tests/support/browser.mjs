@@ -111,9 +111,11 @@ export function runScript(source, html, { now = '2026-10-18T12:00:00Z', routes =
   return { document, window: context, calls, observers, storage: items, listeners, timers };
 }
 
-export const mainJs = () => read('assets/js/main.js');
+// The home page's scripts, in the order it loads them; each is self-contained, so other pages load only what they use.
+export const SCRIPTS = ['assets/js/main.js', 'assets/js/github-activity.js', 'assets/js/search.js'];
+export const mainJs = () => SCRIPTS.map(read).join('\n');
 
-/** Runs main.js against `html`, as the pages load it (deferred, after the document is parsed). */
+/** Runs the site's scripts against `html`, as the pages load them (deferred, in order, after the document is parsed). */
 export const runMain = (html, options) => runScript(mainJs(), html, options);
 
 /** The inline <script> blocks of a page that hold code (not JSON-LD, not external). */

@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Snapshot GitHub activity for the project cards
-        # main.js shows this snapshot and calls GitHub's API from the visitor's browser only when it's over 12 hours
+        # github-activity.js shows this snapshot and calls GitHub's API from the visitor's browser only when it's over 12 hours
         # old or missing, so visitors seldom meet the API's anonymous limit (60 requests an hour per address). This
         # step uses the workflow's token, and runs before the PDF render so that render makes no API calls either.
         # If anything fails, the site deploys without the file and the page calls the API as it did before.
@@ -86,13 +86,13 @@ jobs:
             exit 0
           }
 
-          # The repos and the user main.js shows, read from index.html (comments left out) so they're named once.
+          # The repos and the user github-activity.js shows, read from index.html (comments left out) so they're named once.
           page=$(perl -0777 -pe 's/<!--.*?-->//gs' < index.html) || skip "Could not read index.html."
           repos=$(grep -o 'data-gh-commits="[^"]*"' <<<"$page" | cut -d '"' -f 2 | sort -u || true)
           user=$(grep -o 'data-gh-repos="[^"]*"' <<<"$page" | head -n 1 | cut -d '"' -f 2 || true)
           taken=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-          # Only the fields main.js uses. Merge commits, forks and the like stay in: main.js filters them.
+          # Only the fields github-activity.js uses. Merge commits, forks and the like stay in: it filters them.
           echo '{}' > "$work/commits.json"
           for repo in $repos; do
             timeout 30 gh api "repos/$repo/commits?per_page=10" > "$work/response.json" || skip "Could not fetch the commits of $repo."

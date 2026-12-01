@@ -15,8 +15,8 @@ documentation, read when needed.
 - `admin/index.html`: an unlisted page for the owner (GoatCounter dashboard link, the switch that stops
   counting their own visits).
 - `assets/css/styles.css`: every style, including dark mode and the print layout the résumé PDF is made from.
-- `assets/js/main.js`: small enhancements (years of experience, GitHub commits and repo list, shown from the
-  snapshot `assets/data/github.json` the Site workflow writes on each deploy; GitHub's API only when it's stale).
+- `assets/js/`: `main.js` (small enhancements), `github-activity.js` (commits and repos from the snapshot
+  `assets/data/github.json` each deploy writes; GitHub's API only when stale) and `search.js`.
 - `scripts/check-site.mjs`: the site's checks. `.github/workflows/site.yml`: runs them, rebuilds the résumé
   PDF from the print layout and deploys only when they pass.
 - `docs/decisions.md`: decisions made, one line each (date, decision, why, issue). Pending decisions and debt are GitHub issues labelled `decision` and `debt`; the `backlog` skill files and closes them. Not deployed.
@@ -28,7 +28,7 @@ documentation, read when needed.
 - No build step, framework or npm package. What's in the repo is what gets served.
 - No phone number or postal code anywhere public, including the PDF. Copy stays professional, with no
   placeholders; the banned phrases are in `scripts/check-site.mjs`.
-- When `styles.css` or `main.js` changes, bump the `?v=` date on their links in every page, together.
+- When `styles.css` or a script in `assets/js/` changes, bump the `?v=` date on every link, together.
 - Never commit secrets or personal contact details beyond what the page already shows.
 - Commit messages and PR text are public: say what changed, never private reasons.
 

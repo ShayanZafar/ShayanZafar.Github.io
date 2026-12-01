@@ -1,4 +1,4 @@
-// Unit tests for assets/js/main.js on its own: small pages made here, a fixed clock, and stand-ins for the GitHub
+// Unit tests for assets/js/main.js and github-activity.js: small pages made here, a fixed clock, and stand-ins for the GitHub
 // snapshot and API (no network). They check what README.md says the page should do.
 // Run with `node --test` from the repo root.
 

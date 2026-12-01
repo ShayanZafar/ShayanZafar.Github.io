@@ -1,4 +1,4 @@
-// Integration test of the GitHub activity under Projects: the real home page, main.js, a snapshot in the shape the
+// Integration test of the GitHub activity under Projects: the real home page, its scripts, a snapshot in the shape the
 // Site workflow writes (only the fields its jq keeps) and a stand-in for GitHub's API. No network.
 // Run with `node --test` from the repo root.
 

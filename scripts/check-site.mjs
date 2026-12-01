@@ -24,7 +24,8 @@ const CHECK_INTERNAL = !argv.includes('--external-only');
 const SITE_ORIGIN = 'https://shayanzafar.github.io/';
 const PAGES = ['index.html', 'how-i-work/index.html', 'system-design/index.html', 'resume/index.html', '404.html', 'admin/index.html'];
 const PAGES_NEEDING_DESCRIPTION = ['index.html', 'how-i-work/index.html', 'system-design/index.html', 'resume/index.html'];
-// Site search: every page with content has the search in its header, and main.js indexes it (SEARCH_PAGES).
+// Site search: every page with content has the search in its header and loads search.js, which indexes it (SEARCH_PAGES).
+const SEARCH_SCRIPT = 'assets/js/search.js';
 const SEARCHABLE_PAGES = ['index.html', 'how-i-work/index.html', 'system-design/index.html'];
 const SEARCH_MARKUP = ['data-search-toggle', 'id="site-search"', 'role="combobox"', 'role="listbox"', 'data-search-status'];
 const RESUME_PDF = 'assets/Shayan_Zafar_Ahmad_Resume.pdf';
@@ -67,14 +68,15 @@ const PRIVACY_PATTERNS = [
 // Sites that refuse automated requests (LinkedIn answers 999); they are skipped, not failed.
 const SKIP_EXTERNAL = [/^https:\/\/(www\.)?linkedin\.com\//];
 
-// GitHub activity under Projects: the Site workflow writes this snapshot on each deploy, and main.js shows it,
+// GitHub activity under Projects: the Site workflow writes this snapshot on each deploy, and github-activity.js shows it,
 // calling GitHub's API only when it's stale or missing. It isn't committed; a local copy is checked when present.
 const GITHUB_SNAPSHOT = 'assets/data/github.json';
-const SNAPSHOT_READER_AND_WRITER = ['assets/js/main.js', '.github/workflows/site.yml'];
+const GITHUB_SCRIPT = 'assets/js/github-activity.js';
+const SNAPSHOT_READER_AND_WRITER = [GITHUB_SCRIPT, '.github/workflows/site.yml'];
 const isText = (v) => typeof v === 'string';
 const isDate = (v) => isText(v) && /^\d{4}-\d{2}-\d{2}T/.test(v) && !Number.isNaN(Date.parse(v));
 const orNull = (test) => (v) => v === null || test(v);
-// The fields main.js reads from each commit and repo, and what each must hold.
+// The fields github-activity.js reads from each commit and repo, and what each must hold.
 const SNAPSHOT_FIELDS = {
   commits: {
     html_url: (v) => isText(v) && v.startsWith('https://github.com/'),
@@ -319,7 +321,7 @@ function checkAssets() {
     }
   }
 
-  for (const file of ['assets/js/main.js', 'README.md', GITHUB_SNAPSHOT, LLMS_TXT]) {
+  for (const file of ['assets/js/main.js', GITHUB_SCRIPT, SEARCH_SCRIPT, 'README.md', GITHUB_SNAPSHOT, LLMS_TXT]) {
     if (!exists(file)) continue;
     for (const { name, re } of PRIVACY_PATTERNS) {
       const hit = read(file).match(re);
@@ -399,7 +401,7 @@ function checkResumeSvg() {
   }
 }
 
-/** The first item in `list` with a field that doesn't hold what main.js expects, as "[3].pushed_at", or null. */
+/** The first item in `list` with a field that doesn't hold what github-activity.js expects, as "[3].pushed_at", or null. */
 const badField = (list, fields) => {
   for (const [i, item] of list.entries()) {
     for (const [path, ok] of Object.entries(fields)) {
@@ -413,11 +415,18 @@ const badField = (list, fields) => {
 /** A file's text without its whole-line comments (// in JavaScript, # in YAML and shell). */
 const withoutLineComments = (s) => s.split('\n').filter((line) => !/^\s*(\/\/|#)/.test(line)).join('\n');
 
+/** Whether `page` loads `script` with a <script src>, after main.js (deferred scripts run in order). */
+const loadsScript = (page, script) => {
+  const srcs = tags(html(page), 'script').map((tag) => (tag.match(/\ssrc="\/?([^"?]+)/) || [])[1]).filter(Boolean);
+  return srcs.includes(script) && srcs.indexOf('assets/js/main.js') < srcs.indexOf(script);
+};
+
 /** The address a page is served at: "how-i-work/index.html" is "/how-i-work/". */
 const servedPath = (page) => `/${page.replace(/index\.html$/, '')}`;
 
 function checkSearch() {
-  const main = 'assets/js/main.js';
+  const main = SEARCH_SCRIPT;
+  if (!exists(main)) { error(main, 'is missing: it runs the site search'); return; }
   const list = withoutLineComments(read(main)).match(/const SEARCH_PAGES = \[([\s\S]*?)\];/);
   if (!list) { error(main, 'must list the pages search indexes in SEARCH_PAGES'); return; }
   const paths = [...list[1].matchAll(/path: '([^']+)'/g)].map((m) => m[1]);
@@ -425,6 +434,7 @@ function checkSearch() {
     if (!paths.includes(servedPath(page))) error(main, `SEARCH_PAGES must include ${servedPath(page)} (${page}) so search finds its content`);
     if (!exists(page)) continue;
     for (const part of SEARCH_MARKUP) if (!html(page).includes(part)) error(page, `the header's site search is missing ${part}`);
+    if (!loadsScript(page, SEARCH_SCRIPT)) error(page, `has the site search but doesn't load ${SEARCH_SCRIPT}`);
   }
   for (const path of paths) {
     if (!SEARCHABLE_PAGES.some((page) => servedPath(page) === path)) error(main, `SEARCH_PAGES lists ${path}, which isn't a page with content`);
@@ -439,10 +449,16 @@ function checkDiagrams() {
 }
 
 function checkGitHubSnapshot() {
-  // main.js reads the snapshot from where the Site workflow writes it; a mention in a comment doesn't count.
+  // A page with GitHub activity loads the script that fills it.
+  for (const page of PAGES) {
+    if (exists(page) && /data-gh-(commits|repos)/.test(html(page)) && !loadsScript(page, GITHUB_SCRIPT)) {
+      error(page, `shows GitHub activity but doesn't load ${GITHUB_SCRIPT}`);
+    }
+  }
+  // github-activity.js reads the snapshot from where the Site workflow writes it; a mention in a comment doesn't count.
   for (const file of SNAPSHOT_READER_AND_WRITER) {
     if (exists(file) && !withoutLineComments(read(file)).includes(GITHUB_SNAPSHOT)) {
-      error(file, `must use ${GITHUB_SNAPSHOT}: the Site workflow writes the GitHub snapshot there and main.js reads it`);
+      error(file, `must use ${GITHUB_SNAPSHOT}: the Site workflow writes the GitHub snapshot there and github-activity.js reads it`);
     }
   }
   if (!exists(GITHUB_SNAPSHOT)) return;
@@ -463,7 +479,7 @@ function checkGitHubSnapshot() {
     for (const [repo, list] of Object.entries(commits)) {
       if (!Array.isArray(list)) { error(GITHUB_SNAPSHOT, `commits["${repo}"] must be a list`); continue; }
       const bad = badField(list, SNAPSHOT_FIELDS.commits);
-      if (bad) error(GITHUB_SNAPSHOT, `commits["${repo}"]${bad} is missing or not what main.js expects`);
+      if (bad) error(GITHUB_SNAPSHOT, `commits["${repo}"]${bad} is missing or not what github-activity.js expects`);
     }
     // A list for every repo whose commits the home page shows.
     for (const repo of exists('index.html') ? attrs(html('index.html'), 'data-gh-commits') : []) {
@@ -475,7 +491,7 @@ function checkGitHubSnapshot() {
     error(GITHUB_SNAPSHOT, '"repos" must be a list');
   } else {
     const bad = badField(repos, SNAPSHOT_FIELDS.repos);
-    if (bad) error(GITHUB_SNAPSHOT, `repos${bad} is missing or not what main.js expects`);
+    if (bad) error(GITHUB_SNAPSHOT, `repos${bad} is missing or not what github-activity.js expects`);
   }
 }
 

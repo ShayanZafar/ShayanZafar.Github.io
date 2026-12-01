@@ -9,6 +9,25 @@ No build step: what's in this repo is exactly what gets served.
 It's meant to complement LinkedIn, not repeat it: how I lead, what I build (pulled from GitHub), and a compact
 career summary. The full résumé lives in the downloadable PDF, which `/resume/` also shows in the browser as SVG pages.
 
+## How the repo is set up
+
+A static site needs little tooling. Most of what's here keeps it correct as it changes, and uses the same way of
+working I use on larger products:
+
+- No framework, npm package or build step: one stylesheet and three small scripts in `assets/js/`.
+- Every push runs `scripts/check-site.mjs` (links, structure, accessibility basics, privacy and copy rules), unit
+  and integration tests on Node's built-in runner, and Playwright UI tests. The site deploys only when all pass.
+- Claude Code reviews each pull request. Its instruction files (`CLAUDE.md`, `.claude/`) are checked like code.
+- `docs/core-flows.md` maps each flow a visitor relies on to its tests, and `docs/decisions.md` logs decisions,
+  one line each.
+
+The rest of this README is the guide for keeping the site up to date.
+
+## License
+
+The code (HTML structure, CSS, JavaScript, scripts, tests and workflows) is under the MIT license in `LICENSE`.
+The written content, photos, images and résumé are © Shayan Zafar Ahmad, all rights reserved.
+
 ## What's here
 
 | Path | Purpose |
@@ -18,8 +37,10 @@ career summary. The full résumé lives in the downloadable PDF, which `/resume/
 | `system-design/index.html` | "System design": the architecture and trade-offs of the four private products, each with a flow diagram drawn as an HTML list and an "Open in draw.io" link to an editable copy (served at `/system-design/`) |
 | `resume/index.html` | The résumé in the browser: each PDF page as an SVG image that scales to the screen and can be zoomed or opened on its own, with the PDF as the one download (served at `/resume/`) |
 | `assets/css/styles.css` | Styles, including automatic dark mode and the print/PDF résumé layout |
-| `assets/js/main.js` | Small enhancements: auto-updating "years of experience", career highlight toggles, active nav link, site search, GitHub commits and repo list (from the deploy's snapshot, or GitHub's API when that's stale) |
-| `assets/data/github.json` | Snapshot of the GitHub commits and repos shown under Projects, written by the Site workflow on every deploy and never committed (git-ignored); `main.js` calls GitHub's API only when it's over 12 hours old or missing |
+| `assets/js/main.js` | Small enhancements on every page: auto-updating "years of experience", career highlight toggles, active nav link |
+| `assets/js/github-activity.js` | The GitHub commits and repo list under Projects, from the deploy's snapshot, or GitHub's API when that's stale (home page only) |
+| `assets/js/search.js` | Site search in the header (pages with content). Each script is self-contained and loads after `main.js` |
+| `assets/data/github.json` | Snapshot of the GitHub commits and repos shown under Projects, written by the Site workflow on every deploy and never committed (git-ignored); `github-activity.js` calls GitHub's API only when it's over 12 hours old or missing |
 | `assets/img/shayan-zafar-ahmad.jpg` | Portrait used in the hero (600×600, face-centred crop, metadata stripped) |
 | `assets/img/og-image.png` | Link-preview image shown when the URL is shared on LinkedIn, Slack, etc. (1200×627) |
 | `assets/Shayan_Zafar_Ahmad_Resume.pdf` | Downloadable résumé, rebuilt from the page's print layout on every deploy |
@@ -70,7 +91,7 @@ The résumé PDF rebuilds itself on every deploy, so the download always matches
 
 **GitHub activity:** the Projects section lists this site's own latest commits (`data-gh-commits="owner/repo"`, merge
 commits skipped) and your other repos (below). Each deploy writes a snapshot of both to `assets/data/github.json`, and
-`main.js` shows it. It calls the public GitHub API from the visitor's browser only when the snapshot is over 12 hours
+`github-activity.js` shows it. It calls the public GitHub API from the visitor's browser only when the snapshot is over 12 hours
 old or missing, so visitors seldom meet GitHub's limit of 60 anonymous requests an hour, and if that call fails, what's
 on screen stays. A label beside each list says where it came from: "Synced 3 hours ago" for the snapshot, "Live" for
 the API. The commits written into `index.html` are the last resort, shown without JavaScript or when neither the
@@ -97,7 +118,7 @@ The section stays hidden while no repo qualifies. The project card's "In active 
 from every page as you type. Up and down arrows move through the suggestions, Enter or a click goes to one, and
 Escape closes the list and then the search. Opened again, it shows the last search with the text selected, so typing
 starts a new one. It follows the WAI-ARIA combobox pattern. There's no server: the first
-time search opens, `main.js` builds an index in the browser from the page itself and fetches the other pages once.
+time search opens, `search.js` builds an index in the browser from the page itself and fetches the other pages once.
 After a jump, the words that matched are highlighted in that section for 4 seconds, then fade (no fade with reduced
 motion); on another page the highlight follows through `sessionStorage`. It uses the CSS Custom Highlight API, or
 `<mark class="search-mark">` where that's missing, and never changes the text or hides anything.
@@ -108,8 +129,8 @@ motion); on another page the highlight follows through `sessionStorage`. It uses
   else to update.
 - Left out: `nav`, `.print-only`, `hidden` and `aria-hidden` elements, section numbers, and anything marked
   `data-search-skip` (the commit and repo lists filled in from GitHub), and the "(opens in new tab)" notes.
-- A new page with content goes in `SEARCH_PAGES` in `main.js` and needs the header's search markup (copy it from
-  `index.html`); the checks fail otherwise.
+- A new page with content goes in `SEARCH_PAGES` in `search.js`, loads `search.js` after `main.js`, and needs the
+  header's search markup (copy it from `index.html`); the checks fail otherwise.
 - **Résumé** in every page's header, and beside "Request an intro call" in the home page's hero, opens `/resume/`,
   which has the one "Download PDF" link. Below 640px wide the hero's intro call takes the full width and the other
   buttons go two to a row under it, Résumé first. On phones it and the
@@ -137,8 +158,8 @@ location and headline that match the site, since search engines and AI assistant
 The `google-site-verification` meta tag in `index.html` proves to Google Search Console that the site is yours. Leave
 it in: without it Search Console stops showing the site's data (the checks fail if it's missing).
 
-**Caching:** GitHub Pages lets browsers cache files for 10 minutes. When you change `styles.css` or `main.js`,
-bump the `?v=` date on their links in every page so returning visitors don't get new HTML with old CSS. The checks
+**Caching:** GitHub Pages lets browsers cache files for 10 minutes. When you change `styles.css` or a script in `assets/js/`,
+bump the `?v=` date on all their links in every page so returning visitors don't get new HTML with old CSS. The checks
 fail if the versions differ between pages.
 
 ## Visit statistics
@@ -179,7 +200,7 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
 
 1. **Checks** (`scripts/check-site.mjs`): every local link, image and anchor resolves; one `<h1>` per page; no
    duplicate ids; images have alt text; every link to another site opens in a new tab with `rel="noopener"` and
-   ends with `<span class="new-tab"> (opens in new tab)</span>` for screen readers (`main.js` adds the same to the
+   ends with `<span class="new-tab"> (opens in new tab)</span>` for screen readers (`github-activity.js` adds the same to the
    GitHub links it builds), while links within the site, `mailto:` and the PDF stay as they are; `?v=` asset versions match across pages; and the
    site's own rules: no phone number or postal code, no casual or placeholder wording, no availability wording (in pull request titles, descriptions and new commit messages too), no counts of pull requests, commits, lines of code, stars or agents, and "12 engineers" stated only once across the pages and `llms.txt`. Visit statistics: every
    public page loads GoatCounter once and shows the footer notice, click events are named consistently, and
@@ -187,8 +208,8 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    each indexable page has its canonical address, structured data parses as JSON, `robots.txt` blocks nothing and
    names the sitemap, `sitemap.xml` lists exactly the indexable pages and the résumé PDF, and `llms.txt` has its
    heading, its summary and no broken links to the site. Site search: each page with
-   content has the search in its header and is listed in `main.js`'s `SEARCH_PAGES`. GitHub snapshot: `main.js` and the
-   workflow use the same path, and a snapshot, when there is one, has the fields `main.js` reads, a list for every
+   content has the search in its header, loads `search.js` and is listed in its `SEARCH_PAGES`. GitHub snapshot: a page
+   with GitHub activity loads `github-activity.js`, it and the workflow use the same path, and a snapshot, when there is one, has the fields it reads, a list for every
    `data-gh-commits` repo, and no phone number or postal code. Core flows: every flow in `docs/core-flows.md` names
    a unit, an integration and a UI test (`file` › exact test title) or marks the gap with `—`; each named test must
    exist under that title, and the number of gaps must equal `Gaps allowed:`, which only ever goes down. Unit tests
@@ -207,7 +228,7 @@ and 2 only) and daily at 7:47 Toronto time (EDT):
    at the version pinned in `run.sh`; Dependabot doesn't see it, so bump it there by hand.
 3. **GitHub snapshot:** fetches what the Projects section shows (the commits of each `data-gh-commits` repo and the
    repos of the `data-gh-repos` user, both read from `index.html`) with the workflow's own token, keeps only the
-   fields `main.js` uses and writes `assets/data/github.json`. The checks then run again with it in place. If a fetch
+   fields `github-activity.js` uses and writes `assets/data/github.json`. The checks then run again with it in place. If a fetch
    or a check fails, the run shows a warning and the site deploys without the file, so browsers call the API instead.
 4. **Résumé PDF:** rebuilt from the page's print layout with headless Chrome, then verified: the name, section
    headings, dates and "T-SQL" must survive in the text layer, there must be no phone number, and it warns if the
