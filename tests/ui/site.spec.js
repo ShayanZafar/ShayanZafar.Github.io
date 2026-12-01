@@ -202,13 +202,19 @@ test('System design shows each project with a diagram that fits a phone in light
   }
 
   // On a laptop the boxes run left to right; on a phone they stack, in both themes, without sideways scrolling.
+  // Both boxes are measured in one go: the page may still be scrolling after the jump above, and two separate reads
+  // would see it at different scroll positions.
   const boxes = page.getByRole('list', { name: 'How Proximity fits together' }).getByRole('listitem');
-  const [first, second] = [await boxes.nth(0).boundingBox(), await boxes.nth(1).boundingBox()];
+  const firstTwo = () => boxes.evaluateAll((els) => els.slice(0, 2).map((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  }));
+  const [first, second] = await firstTwo();
   expect(second.x).toBeGreaterThan(first.x + first.width);
   await page.setViewportSize({ width: 390, height: 800 });
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
-    const [top, next] = [await boxes.nth(0).boundingBox(), await boxes.nth(1).boundingBox()];
+    const [top, next] = await firstTwo();
     expect(next.y).toBeGreaterThan(top.y + top.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   }
