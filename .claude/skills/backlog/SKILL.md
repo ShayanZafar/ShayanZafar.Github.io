@@ -54,7 +54,7 @@ When the owner answers (a comment by ShayanZafar picking an option or saying wha
 
 Never ask again about anything in `docs/decisions.md`. Decisions made before Oct 12, 2026 are recorded inline in CLAUDE.md and `.claude/rules/` with their dates.
 
-**Acting on answers at once.** The Claude Backlog workflow (`.github/workflows/claude-backlog.yml`) runs this section as soon as the owner comments on a `decision` or `debt` issue, and opens the pull request; the weekly triage is the safety net. It also records any decision the owner closed with an answer that has no line in `docs/decisions.md` yet.
+**Acting on answers.** The weekly triage picks up the owner's comments on `decision` and `debt` issues (the Claude Backlog workflow that acted on a comment at once was removed on Dec 23, 2026: it never ran a job here). The triage also records any decision the owner closed with an answer that has no line in `docs/decisions.md` yet.
 
 ## Weekly triage
 
