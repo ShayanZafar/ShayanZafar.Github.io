@@ -190,7 +190,7 @@ test('How I work shows its three parts and links back to the home page', async (
 
 test('System design shows each project with a diagram that fits a phone in light and dark, and opens it in draw.io', async ({ page, site }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /How the four products are built/ }).click();
+  await page.getByRole('link', { name: /How the products are built/ }).click();
   await expect(page).toHaveURL('/system-design/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('System design');
 
