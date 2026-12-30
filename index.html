@@ -238,7 +238,7 @@
           retail, and HCM, and <span data-years-since="2012-04">14</span> years building systems hands-on. Leads distributed teams across India, the US and Mexico;
           redesigned SDLC and CI/CD for predictable delivery; led a monolith-to-microservices migration on event-driven
           Kafka; led adoption of AI development tooling across the teams. Partners with executives on roadmaps
-          and capacity planning; hands-on in C#, T-SQL, and TypeScript on Azure. Outside work, builds four products
+          and capacity planning; hands-on in C#, T-SQL, and TypeScript on Azure. Outside work, builds six products
           with Claude Code.
         </p>
       </div>
@@ -280,7 +280,7 @@
               </div>
               <div class="now__item">
                 <dt>Outside work</dt>
-                <dd>Building <a href="#projects">four products</a> of my own.</dd>
+                <dd>Building <a href="#projects">six products</a> of my own.</dd>
               </div>
             </dl>
           </div>
@@ -624,14 +624,14 @@
               </div>
               <h3 class="project__title" id="sdlc-title">Building with AI agents</h3>
               <p class="project__desc">
-                Since 2026 I’ve been building four products. I set it up much as I would for a team I manage: written rules, different agents for writing
+                Since 2026 I’ve been building six products. I set it up much as I would for a team I manage: written rules, different agents for writing
                 and reviewing code, and tests that have to pass before anything merges.
               </p>
 
-              <ul class="stats stats--project" aria-label="Numbers as of November 2026">
+              <ul class="stats stats--project" aria-label="Numbers as of December 2026">
                 <li class="stat">
-                  <span class="stat__value">4</span>
-                  <span class="stat__label">products in 3 GitHub organizations</span>
+                  <span class="stat__value">6</span>
+                  <span class="stat__label">products, five in their own GitHub organizations</span>
                 </li>
                 <li class="stat">
                   <span class="stat__value">3</span>
@@ -679,8 +679,8 @@
 
           <a class="cta-card screen-only" href="system-design/">
             <span>
-              <span class="cta-card__title">How the four products are built</span>
-              <span class="cta-card__text">A diagram of each, and the trade-offs behind it.</span>
+              <span class="cta-card__title">How the products are built</span>
+              <span class="cta-card__text">Diagrams for Proximity, Cookery, Corpus and ThirteenF, and the trade-offs behind each.</span>
             </span>
             <span class="btn btn--secondary btn--sm">Read it</span>
           </a>
@@ -691,16 +691,18 @@
               <h3 class="mini-project__title">Proximity</h3>
               <p class="mini-project__text">
                 Shows what’s on within walking distance over the next few hours, using the City of Toronto’s open data
-                and public event listings, updated every six hours. Next.js, Postgres with PostGIS and MapLibre.
+                and public event listings, updated every six hours, along with free museum evenings and library passes
+                that are checked by hand. Next.js, Postgres with PostGIS and MapLibre.
               </p>
             </article>
             <article class="mini-project" id="cookery">
               <p class="project__kind">Cookbook</p>
               <h3 class="mini-project__title">Cookery</h3>
               <p class="mini-project__text">
-                Recipes organized around what’s in season where you live, with the nutrition of each dish worked out
-                from its ingredients. You can ask it questions in plain English; that part uses Claude Haiku, with a
-                second model as a fallback and a daily spending cap. React and Supabase.
+                Recipes organized around what’s in season where you live, in six regions, with the nutrition of each
+                dish worked out from its ingredients and a weekly plan that points out gaps. It also teaches seven basic
+                cooking skills. You can ask it questions in plain English; that part uses Claude Haiku, with a second
+                model as a fallback and a daily spending cap. React and Supabase.
               </p>
             </article>
             <article class="mini-project" id="corpus">
@@ -708,8 +710,9 @@
               <h3 class="mini-project__title">Corpus</h3>
               <p class="mini-project__text">
                 A health encyclopedia you explore from a 2D or 3D model of the body, from organs and nerves to
-                vitamins and medicines. It has over 600 pages with a source for every number, and a monthly job flags
-                any source that has since been corrected or retracted. React and three.js.
+                vitamins and medicines. It has over 600 pages in 27 chapters, each readable at three levels of detail,
+                with a source for every number, and a monthly job flags any source that has since been corrected or
+                retracted. React and three.js.
               </p>
             </article>
             <article class="mini-project" id="thirteenf">
@@ -717,7 +720,29 @@
               <h3 class="mini-project__title">ThirteenF</h3>
               <p class="mini-project__text">
                 Tracks whether more or fewer investment funds hold each US stock from one quarter to the next, using
-                the SEC’s 13F filings. Its numbers are checked against published figures. Python, DuckDB and FastAPI.
+                the SEC’s 13F filings, and which managers opened, added to, trimmed or sold each position. A screen
+                pairs those moves with free cash flow from company 10-K filings. Its numbers are checked against
+                published figures, and the data refreshes on weekdays. Python, DuckDB and FastAPI.
+              </p>
+            </article>
+            <article class="mini-project" id="retrogamer">
+              <p class="project__kind">Game library</p>
+              <h3 class="mini-project__title">RetroGamer</h3>
+              <p class="mini-project__text">
+                One library for games from eight classic consoles, each opened in the right emulator inside the app and
+                played with a controller or keyboard, picking up where you stopped. It comes with 157 free homebrew
+                games, each under its maker’s licence, and no commercial games. It runs as a desktop window or as a web
+                app you install that plays offline. TypeScript, React and Tauri.
+              </p>
+            </article>
+            <article class="mini-project" id="contractsignal">
+              <p class="project__kind">Procurement data · Canada</p>
+              <h3 class="mini-project__title">ContractSignal</h3>
+              <p class="mini-project__text">
+                Matches open Canadian federal tenders to what a small supplier sells, says why each one fits, and sends
+                an email when a new one appears or a saved one changes. It helps prepare a bid, with the dates and an
+                answer for each requirement, but never submits one. It reads the government’s open CanadaBuys data.
+                TypeScript, React and SQLite.
               </p>
             </article>
             <article class="mini-project" id="this-site">
